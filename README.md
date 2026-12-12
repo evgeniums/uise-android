@@ -1,0 +1,51 @@
+# uise-android
+
+Reusable UI building blocks for Android apps, written in Jetpack Compose on top of Material 3.
+Licensed under the [Apache License 2.0](LICENSE).
+
+uise is built for white-label apps: a component takes every colour, type size, corner radius,
+spacing step and animation timing from **design tokens**, so one app can ship several brands
+without forking components. See [docs/tokens.md](docs/tokens.md).
+
+## Modules
+
+| Module | What it is |
+|---|---|
+| `:uise` | The library: `UiseTheme`, the tokens, and the components (`UiseAvatar`). |
+| `:catalog` | A gallery app. Components are prototyped and reviewed here, with controls for light/dark, font scale, palette and dynamic colour. |
+| `build-logic/` | Gradle convention plugins (`uise.android.library`, `uise.android.application`, `uise.compose`, `uise.spotless`). |
+
+## Requirements
+
+- Android Studio (current stable) with the Android SDK platform **android-37.1** (the current AndroidX releases need it as `compileSdk`).
+- JDK 17 or newer (the JetBrains runtime bundled with Android Studio is fine).
+- `minSdk` 24. Targets 36.
+
+Open the folder in Android Studio, or use the wrapper: `./gradlew ...`. If Gradle cannot find the SDK,
+Android Studio creates `local.properties` for you, or set `ANDROID_HOME`.
+
+## Everyday commands
+
+```sh
+./gradlew :uise:testDebugUnitTest      # unit tests: tokens, contrast, avatar logic
+./gradlew :uise:recordRoborazziDebug   # (re)write the golden screenshots in uise/src/test/snapshots
+./gradlew :uise:verifyRoborazziDebug   # fail if a component no longer matches its golden screenshot
+./gradlew :catalog:installDebug        # install the catalog on a device or emulator
+./gradlew spotlessCheck                # every Kotlin and Gradle file must carry the licence header
+./gradlew spotlessApply                # add or fix the headers
+```
+
+Golden screenshots are committed. When a component is changed on purpose, run `recordRoborazziDebug`
+and review the changed PNGs in the diff.
+
+## Adding a component
+
+1. Put it in `uise/src/main/kotlin/com/decfile/uise/components/`. Take colours, type, shapes, spacing and
+   motion from `UiseTheme.*`; never use literal colours or `dp`/`ms` numbers that belong to a token.
+2. Add a `...Gallery` composable that shows **every state** (sizes, empty, long text, error, disabled), with
+   `@PreviewLightDark` and `@PreviewFontScale` previews. It is what the previews and the screenshot test use.
+3. Add a screenshot test (light/dark × font scale 1.0 and 1.5) and unit tests for any logic.
+4. Add an entry and a screen to the catalog.
+5. Strings the component needs go to `uise/src/main/res/values/strings.xml`; the consuming app translates them.
+
+Every source file starts with the licence header in `config/license-header.txt` (`./gradlew spotlessApply` adds it).

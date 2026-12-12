@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="uise_status_online">online</string>
+  <string name="uise_status_away">away</string>
+  <string name="uise_status_busy">busy</string>
+  <string name="uise_status_offline">offline</string>
+  <!-- %1$s is the person's name, %2$s one of the uise_status_* strings -->
+  <string name="uise_avatar_description_with_status">%1$s, %2$s</string>
+</resources>
