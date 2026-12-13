@@ -13,6 +13,7 @@ without forking components. See [docs/tokens.md](docs/tokens.md).
 |---|---|
 | `:uise` | The library: `UiseTheme`, the tokens, the icons and the components (see below). |
 | `:uise-qr` | QR codes: drawing and reading them. A module of its own, so that an app without QR codes takes none of its dependencies. |
+| `:uise-markdown` | Message text in markdown or plain, with links and large emoji. A module of its own, for its parser libraries. |
 | `:catalog` | A gallery app. Components are prototyped and reviewed here, with controls for light/dark, font scale, palette and dynamic colour. |
 | `build-logic/` | Gradle convention plugins (`uise.android.library`, `uise.android.application`, `uise.compose`, `uise.spotless`). |
 
@@ -27,6 +28,7 @@ without forking components. See [docs/tokens.md](docs/tokens.md).
 | `UiseIcon` | a one-colour icon |
 | `UiseLetterIndex` | a column of letters to jump through a sorted list |
 | `UiseListRow`, `UiseSectionHeader` | rows of a list and the headers between them |
+| `UiseMarkdownText` (`:uise-markdown`) | message text in markdown or plain, with links to tap and one to three emoji shown large; see [docs/markdown.md](docs/markdown.md) |
 | `UiseNoticeCard` | a notice with an action and a dismissal |
 | `UiseSearchField` | a pill-shaped search field |
 | `UiseQrCode` (`:uise-qr`) | a string or bytes as a QR code, black on white in every theme |
