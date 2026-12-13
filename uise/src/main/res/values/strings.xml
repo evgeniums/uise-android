@@ -6,4 +6,10 @@
   <string name="uise_status_offline">offline</string>
   <!-- %1$s is the person's name, %2$s one of the uise_status_* strings -->
   <string name="uise_avatar_description_with_status">%1$s, %2$s</string>
+  <!-- A count above the maximum of a badge; %1$s is the maximum, "99+" -->
+  <string name="uise_badge_overflow">%1$s+</string>
+  <!-- Spoken name of the button that empties a search field -->
+  <string name="uise_search_clear">Clear</string>
+  <!-- Spoken name of the column of letters that jumps through a list -->
+  <string name="uise_letter_index">Letter index</string>
 </resources>

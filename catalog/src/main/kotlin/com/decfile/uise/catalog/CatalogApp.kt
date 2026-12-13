@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
@@ -33,7 +32,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -46,7 +44,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.decfile.uise.theme.UiseTheme
 
@@ -59,6 +59,14 @@ private enum class ThemeMode(val title: String) {
 /** The components the catalog shows. Add a prototype here when it is added to uise. */
 private enum class CatalogEntry(val title: String, val summary: String) {
     Avatar("Avatar", "Initials, image, presence dot"),
+    AvatarStack("Avatar stack", "Overlapping avatars with a count"),
+    Badge("Badge", "A count in four colours"),
+    CallBar("Call bar", "The bar of a running call"),
+    Icons("Icons", "Tabler icons as vector drawables"),
+    LetterIndex("Letter index", "Jumping through a sorted list"),
+    ListRow("List row", "Rows and section headers"),
+    NoticeCard("Notice card", "Something that needs an action"),
+    SearchField("Search field", "Pill-shaped, with a clear button"),
 }
 
 @Composable
@@ -67,6 +75,7 @@ fun CatalogApp() {
     var palette by rememberSaveable { mutableStateOf(CatalogPalette.Neutral) }
     var dynamicColor by rememberSaveable { mutableStateOf(false) }
     var fontScale by rememberSaveable { mutableFloatStateOf(1f) }
+    var rightToLeft by rememberSaveable { mutableStateOf(false) }
     var selected by rememberSaveable { mutableStateOf<CatalogEntry?>(null) }
 
     val dark =
@@ -78,7 +87,11 @@ fun CatalogApp() {
 
     // The slider multiplies the font scale chosen in the system settings.
     val base = LocalDensity.current
-    CompositionLocalProvider(LocalDensity provides Density(base.density, base.fontScale * fontScale)) {
+    val direction = if (rightToLeft) LayoutDirection.Rtl else LocalLayoutDirection.current
+    CompositionLocalProvider(
+        LocalDensity provides Density(base.density, base.fontScale * fontScale),
+        LocalLayoutDirection provides direction,
+    ) {
         UiseTheme(darkTheme = dark, dynamicColor = dynamicColor, colors = palette.colors(dark)) {
             Surface(modifier = Modifier.fillMaxSize(), color = UiseTheme.colors.background) {
                 val entry = selected
@@ -94,6 +107,8 @@ fun CatalogApp() {
                             onDynamicColor = { dynamicColor = it },
                             fontScale = fontScale,
                             onFontScale = { fontScale = it },
+                            rightToLeft = rightToLeft,
+                            onRightToLeft = { rightToLeft = it },
                             onOpen = { selected = it },
                         )
                     } else {
@@ -103,6 +118,14 @@ fun CatalogApp() {
                         }
                         when (entry) {
                             CatalogEntry.Avatar -> AvatarScreen()
+                            CatalogEntry.AvatarStack -> AvatarStackScreen()
+                            CatalogEntry.Badge -> BadgeScreen()
+                            CatalogEntry.CallBar -> CallBarScreen()
+                            CatalogEntry.Icons -> IconsScreen()
+                            CatalogEntry.LetterIndex -> LetterIndexScreen()
+                            CatalogEntry.ListRow -> ListRowScreen()
+                            CatalogEntry.NoticeCard -> NoticeCardScreen()
+                            CatalogEntry.SearchField -> SearchFieldScreen()
                         }
                     }
                 }
@@ -121,6 +144,8 @@ private fun CatalogHome(
     onDynamicColor: (Boolean) -> Unit,
     fontScale: Float,
     onFontScale: (Float) -> Unit,
+    rightToLeft: Boolean,
+    onRightToLeft: (Boolean) -> Unit,
     onOpen: (CatalogEntry) -> Unit,
 ) {
     val spacing = UiseTheme.spacing
@@ -142,14 +167,8 @@ private fun CatalogHome(
                 FilterChip(selected = palette == it, onClick = { onPalette(it) }, label = { Text(it.title) })
             }
         }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Text("Dynamic colour (Android 12+)")
-            Switch(checked = dynamicColor, onCheckedChange = onDynamicColor)
-        }
+        SwitchRow("Dynamic colour (Android 12+)", dynamicColor, onDynamicColor)
+        SwitchRow("Right to left", rightToLeft, onRightToLeft)
         SectionTitle("Font scale: ${"%.2f".format(fontScale)} x system")
         Slider(value = fontScale, onValueChange = onFontScale, valueRange = 0.8f..2f)
 

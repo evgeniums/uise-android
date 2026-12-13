@@ -1,0 +1,67 @@
+# Icons converted by convert.py. One per line: outline|filled <tabler name> [mirror].
+# "mirror" flips the icon in right-to-left layouts.
+outline messages
+outline address-book
+outline settings
+outline lock
+outline plus
+outline search
+outline phone
+outline phone-off
+outline microphone
+outline microphone-off
+outline video
+outline video-off
+outline player-pause
+outline player-play
+outline bookmarks
+outline archive
+outline folder
+outline folder-plus
+outline bell
+outline bell-off
+outline devices-2
+outline user-share
+outline user-plus
+outline notebook
+outline users-group
+outline qrcode
+outline key
+outline shield-lock
+outline shield-check
+outline palette
+outline language
+outline photo
+outline info-circle
+outline dots-vertical
+outline plug-connected
+outline plug-connected-x
+outline arrow-left mirror
+outline chevron-down
+outline chevron-right mirror
+outline pencil
+outline x
+outline check
+outline checks
+outline pin
+outline paperclip
+outline mood-smile
+outline send
+outline file
+outline file-import
+outline link
+outline clock
+outline star
+outline trash
+outline logout
+outline copy
+outline arrow-forward-up mirror
+outline volume-2
+outline bluetooth
+outline headphones
+outline device-mobile
+outline camera-rotate
+outline cloud-download
+outline alert-triangle
+filled circle
+filled mail

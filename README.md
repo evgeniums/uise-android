@@ -11,9 +11,29 @@ without forking components. See [docs/tokens.md](docs/tokens.md).
 
 | Module | What it is |
 |---|---|
-| `:uise` | The library: `UiseTheme`, the tokens, and the components (`UiseAvatar`). |
+| `:uise` | The library: `UiseTheme`, the tokens, the icons and the components (see below). |
 | `:catalog` | A gallery app. Components are prototyped and reviewed here, with controls for light/dark, font scale, palette and dynamic colour. |
 | `build-logic/` | Gradle convention plugins (`uise.android.library`, `uise.android.application`, `uise.compose`, `uise.spotless`). |
+
+## Components
+
+| Component | What it is |
+|---|---|
+| `UiseAvatar` | initials or image, with a presence dot |
+| `UiseAvatarStack` | overlapping avatars with a count, as one button |
+| `UiseBadge` | a count, "99+" above 99 |
+| `UiseCallBar` | the bar of a running call, under or behind the status bar |
+| `UiseIcon` | a one-colour icon |
+| `UiseLetterIndex` | a column of letters to jump through a sorted list |
+| `UiseListRow`, `UiseSectionHeader` | rows of a list and the headers between them |
+| `UiseNoticeCard` | a notice with an action and a dismissal |
+| `UiseSearchField` | a pill-shaped search field |
+
+## Icons
+
+The icons are [Tabler Icons](https://tabler.io/icons), converted to vector drawables named `R.drawable.uise_ic_<name>`
+(filled ones `uise_ic_<name>_filled`); `uiseIconEntries` lists them all. To add one, put its name into
+`tools/tabler/icons.txt` and run the converter, see [tools/tabler](tools/tabler/README.md).
 
 ## Requirements
 
@@ -27,7 +47,7 @@ Android Studio creates `local.properties` for you, or set `ANDROID_HOME`.
 ## Everyday commands
 
 ```sh
-./gradlew :uise:testDebugUnitTest      # unit tests: tokens, contrast, avatar logic
+./gradlew :uise:testDebugUnitTest      # unit tests: tokens, contrast, component logic
 ./gradlew :uise:recordRoborazziDebug   # (re)write the golden screenshots in uise/src/test/snapshots
 ./gradlew :uise:verifyRoborazziDebug   # fail if a component no longer matches its golden screenshot
 ./gradlew :catalog:installDebug        # install the catalog on a device or emulator
