@@ -23,6 +23,9 @@ plugins {
 android {
     namespace = "com.decfile.uise"
 
+    // Timing on a real device or an emulator.
+    defaultConfig.testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
     // The base of the screenshot tests, shared by the library modules.
     sourceSets.getByName("test").kotlin.directories += "../shared-test/kotlin"
 }
@@ -39,4 +42,8 @@ dependencies {
     testImplementation(libs.roborazzi.compose)
     testImplementation(libs.roborazzi.junit.rule)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
+
+    androidTestImplementation(libs.junit)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.ext.junit)
 }

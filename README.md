@@ -20,6 +20,7 @@ without forking components. See [docs/tokens.md](docs/tokens.md).
 
 | Component | What it is |
 |---|---|
+| `UiseAlbum` | the images of a message as tiles, with "+N" when not all are shown; the tiles alone from `uiseAlbumLayout`; see [docs/album.md](docs/album.md) |
 | `UiseAvatar` | initials or image, with a presence dot |
 | `UiseAvatarStack` | overlapping avatars with a count, as one button |
 | `UiseBadge` | a count; abbreviated from a thousand on ("1.2K", "3.4M"), also as the function `uiseCountText` |
@@ -53,6 +54,7 @@ Android Studio creates `local.properties` for you, or set `ANDROID_HOME`.
 ./gradlew :uise:testDebugUnitTest      # unit tests: tokens, contrast, component logic
 ./gradlew :uise:recordRoborazziDebug   # (re)write the golden screenshots in uise/src/test/snapshots
 ./gradlew :uise:verifyRoborazziDebug   # fail if a component no longer matches its golden screenshot
+./gradlew :uise:connectedDebugAndroidTest  # timing of the album layout on a device or emulator
 ./gradlew :catalog:installDebug        # install the catalog on a device or emulator
 ./gradlew spotlessCheck                # every Kotlin and Gradle file must carry the licence header
 ./gradlew spotlessApply                # add or fix the headers

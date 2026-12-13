@@ -10,4 +10,11 @@
   <string name="uise_search_clear">Clear</string>
   <!-- Spoken name of the column of letters that jumps through a list -->
   <string name="uise_letter_index">Letter index</string>
+  <!-- On the last image shown of an album: how many more there are. %1$s is the count, e.g. "+4" -->
+  <string name="uise_album_more">+%1$s</string>
+  <!-- Spoken for that last image -->
+  <plurals name="uise_album_more_description">
+    <item quantity="one">%d more image</item>
+    <item quantity="other">%d more images</item>
+  </plurals>
 </resources>

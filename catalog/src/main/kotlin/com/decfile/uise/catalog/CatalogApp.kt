@@ -58,6 +58,7 @@ private enum class ThemeMode(val title: String) {
 
 /** The components the catalog shows. Add a prototype here when it is added to uise. */
 private enum class CatalogEntry(val title: String, val summary: String) {
+    Album("Album", "The images of a message as tiles"),
     Avatar("Avatar", "Initials, image, presence dot"),
     AvatarStack("Avatar stack", "Overlapping avatars with a count"),
     Badge("Badge", "A count in four colours"),
@@ -119,6 +120,7 @@ fun CatalogApp() {
                             Text(text = entry.title, style = UiseTheme.typography.material.titleLarge)
                         }
                         when (entry) {
+                            CatalogEntry.Album -> AlbumScreen()
                             CatalogEntry.Avatar -> AvatarScreen()
                             CatalogEntry.AvatarStack -> AvatarStackScreen()
                             CatalogEntry.Badge -> BadgeScreen()
