@@ -20,6 +20,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,15 +28,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.decfile.uise.R
 import com.decfile.uise.theme.UiseTheme
 import java.text.NumberFormat
-import java.util.Locale
 
 /** Colour roles of a [UiseBadge]. */
 enum class UiseBadgeColor {
@@ -57,15 +55,12 @@ object UiseBadgeDefaults {
     /** Height and least width; both grow with the system font scale. */
     val MinSize = 20.dp
     val HorizontalPadding = 6.dp
-
-    /** Counts above this are shown as "99+". */
-    const val MaxCount = 99
 }
 
 /**
- * A count in a pill. Nothing is shown for a [count] of zero or less.
+ * A count in a pill, written by [uiseCountText]. Nothing is shown for a [count] of zero or less.
  *
- * @param contentDescription what the number counts ("3 unread messages"); without it only the number is read.
+ * @param contentDescription what the number counts ("3 unread messages"); without it only the exact number is read.
  */
 @Composable
 fun UiseBadge(
@@ -77,11 +72,15 @@ fun UiseBadge(
     if (count <= 0) {
         return
     }
-    val text = badgeText(count, LocalConfiguration.current.locales[0], stringResource(R.string.uise_badge_overflow))
+    val locale = LocalConfiguration.current.locales[0]
+    val text = uiseCountText(count.toLong(), locale)
     val (background, content) = color.colors()
+    // An abbreviated count is read as the number it stands for.
+    val exact = NumberFormat.getIntegerInstance(locale).format(count)
+    val description = contentDescription ?: exact.takeIf { it != text }
     val spoken =
-        if (contentDescription != null) {
-            Modifier.clearAndSetSemantics { this.contentDescription = contentDescription }
+        if (description != null) {
+            Modifier.clearAndSetSemantics { this.contentDescription = description }
         } else {
             Modifier
         }
@@ -89,6 +88,8 @@ fun UiseBadge(
         modifier =
             modifier
                 .then(spoken)
+                // A count is never cut: on an anchor narrower than the badge it reaches past the anchor's end.
+                .wrapContentWidth(Alignment.Start, unbounded = true)
                 .defaultMinSize(minWidth = UiseBadgeDefaults.MinSize, minHeight = UiseBadgeDefaults.MinSize)
                 .background(background, CircleShape)
                 .padding(horizontal = UiseBadgeDefaults.HorizontalPadding),
@@ -112,18 +113,5 @@ private fun UiseBadgeColor.colors(): Pair<Color, Color> {
         UiseBadgeColor.Muted -> colors.onSurfaceVariant to colors.surface
         UiseBadgeColor.Attention -> colors.error to colors.onError
         UiseBadgeColor.Tertiary -> colors.tertiary to colors.onTertiary
-    }
-}
-
-/**
- * The number as [locale] writes it. Above [UiseBadgeDefaults.MaxCount] it is that maximum put into
- * [overflowFormat] (`%1$s+`).
- */
-internal fun badgeText(count: Int, locale: Locale, overflowFormat: String): String {
-    val number = NumberFormat.getIntegerInstance(locale)
-    return if (count > UiseBadgeDefaults.MaxCount) {
-        String.format(locale, overflowFormat, number.format(UiseBadgeDefaults.MaxCount))
-    } else {
-        number.format(count)
     }
 }

@@ -30,7 +30,7 @@ import androidx.compose.ui.tooling.preview.PreviewFontScale
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.decfile.uise.theme.UiseTheme
 
-/** Every colour of [UiseBadge] with one, two and too many digits; a zero shows nothing. */
+/** Every colour of [UiseBadge] with one, two, three digits and an abbreviated count; a zero shows nothing. */
 @Composable
 internal fun UiseBadgeGallery() {
     val spacing = UiseTheme.spacing
@@ -41,7 +41,7 @@ internal fun UiseBadgeGallery() {
                     horizontalArrangement = Arrangement.spacedBy(spacing.md),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    listOf(1, 14, 99, 250).forEach { UiseBadge(count = it, color = color) }
+                    listOf(1, 14, 250, 1_234).forEach { UiseBadge(count = it, color = color) }
                     Text(
                         text = color.name,
                         style = UiseTheme.typography.material.labelMedium,

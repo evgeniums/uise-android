@@ -35,7 +35,7 @@ internal fun BadgeScreen() {
     var count by rememberSaveable { mutableFloatStateOf(7f) }
     CatalogScreen {
         SectionTitle("Count: ${count.toInt()}")
-        Slider(value = count, onValueChange = { count = it }, valueRange = 0f..150f)
+        Slider(value = count, onValueChange = { count = it }, valueRange = 0f..12_000f)
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(UiseTheme.spacing.lg),

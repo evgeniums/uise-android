@@ -16,7 +16,9 @@
 
 package com.decfile.uise.components
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -41,6 +43,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [34], qualifiers = "w360dp-h720dp-xxhdpi")
@@ -132,6 +135,20 @@ class ComponentSemanticsTest {
     fun badgeOfZeroShowsNothing() {
         composeRule.setContent { UiseTheme { UiseBadge(count = 0) } }
         composeRule.onNodeWithText("0").assertDoesNotExist()
+    }
+
+    @Test
+    fun abbreviatedBadgeIsReadAsItsExactNumber() {
+        composeRule.setContent { UiseTheme { UiseBadge(count = 1_234) } }
+        composeRule.onNodeWithContentDescription("1,234").assertExists()
+    }
+
+    // Native graphics: without it Robolectric does not measure text.
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun badgeOnANarrowAnchorKeepsItsWholeCount() {
+        composeRule.setContent { UiseTheme { Box(Modifier.width(24.dp)) { UiseBadge(count = 250) } } }
+        composeRule.onNodeWithText("250").assertWidthIsAtLeast(16.dp)
     }
 
     @Test

@@ -21,7 +21,7 @@ without forking components. See [docs/tokens.md](docs/tokens.md).
 |---|---|
 | `UiseAvatar` | initials or image, with a presence dot |
 | `UiseAvatarStack` | overlapping avatars with a count, as one button |
-| `UiseBadge` | a count, "99+" above 99 |
+| `UiseBadge` | a count; abbreviated from a thousand on ("1.2K", "3.4M"), also as the function `uiseCountText` |
 | `UiseCallBar` | the bar of a running call, under or behind the status bar |
 | `UiseIcon` | a one-colour icon |
 | `UiseLetterIndex` | a column of letters to jump through a sorted list |
