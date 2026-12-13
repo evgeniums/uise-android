@@ -63,5 +63,12 @@ outline device-mobile
 outline camera-rotate
 outline cloud-download
 outline alert-triangle
+outline at
+outline ban
+outline crown
+outline user
+outline user-minus
 filled circle
 filled mail
+outline shield-star
+outline lock-open

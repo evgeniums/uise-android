@@ -84,6 +84,13 @@ val uiseIconEntries: List<UiseIconEntry> =
         UiseIconEntry("camera-rotate", false, R.drawable.uise_ic_camera_rotate),
         UiseIconEntry("cloud-download", false, R.drawable.uise_ic_cloud_download),
         UiseIconEntry("alert-triangle", false, R.drawable.uise_ic_alert_triangle),
+        UiseIconEntry("at", false, R.drawable.uise_ic_at),
+        UiseIconEntry("ban", false, R.drawable.uise_ic_ban),
+        UiseIconEntry("crown", false, R.drawable.uise_ic_crown),
+        UiseIconEntry("user", false, R.drawable.uise_ic_user),
+        UiseIconEntry("user-minus", false, R.drawable.uise_ic_user_minus),
         UiseIconEntry("circle", true, R.drawable.uise_ic_circle_filled),
         UiseIconEntry("mail", true, R.drawable.uise_ic_mail_filled),
+        UiseIconEntry("shield-star", false, R.drawable.uise_ic_shield_star),
+        UiseIconEntry("lock-open", false, R.drawable.uise_ic_lock_open),
     )
