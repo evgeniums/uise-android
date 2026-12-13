@@ -93,4 +93,12 @@ val uiseIconEntries: List<UiseIconEntry> =
         UiseIconEntry("mail", true, R.drawable.uise_ic_mail_filled),
         UiseIconEntry("shield-star", false, R.drawable.uise_ic_shield_star),
         UiseIconEntry("lock-open", false, R.drawable.uise_ic_lock_open),
+        UiseIconEntry("volume-off", false, R.drawable.uise_ic_volume_off),
+        UiseIconEntry("progress-check", false, R.drawable.uise_ic_progress_check),
+        UiseIconEntry("exclamation-circle", false, R.drawable.uise_ic_exclamation_circle),
+        UiseIconEntry("share-3", false, R.drawable.uise_ic_share_3),
+        UiseIconEntry("message-circle-heart", false, R.drawable.uise_ic_message_circle_heart),
+        UiseIconEntry("phone-incoming", false, R.drawable.uise_ic_phone_incoming),
+        UiseIconEntry("phone-outgoing", false, R.drawable.uise_ic_phone_outgoing),
+        UiseIconEntry("help", false, R.drawable.uise_ic_help),
     )
