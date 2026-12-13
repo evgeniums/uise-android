@@ -54,22 +54,35 @@ the camera permission must also hold it to use `MediaStore.ACTION_IMAGE_CAPTURE`
 
 ## The decoder
 
-`UiseZxingQrDecoder` uses [ZXing](https://github.com/zxing/zxing) (Java, Apache 2.0):
+`UiseZxingCppQrDecoder` is the default. It uses [zxing-cpp](https://github.com/zxing-cpp/zxing-cpp) (C++, Apache 2.0)
+through its Android package, about 0.8 MB of native code per ABI. Where the native library cannot be loaded (on the JVM
+in unit tests, or in an app built without it for the device's ABI), it reads with `UiseZxingQrDecoder`, which uses
+[ZXing](https://github.com/zxing/zxing) (Java, Apache 2.0). Its `isNative` says which one reads.
 
 | Decoder | For | Against |
 |---|---|---|
-| ZXing Java (used) | pure Java, no Google Play services, runs in JVM tests | misses some dense, turned or tilted codes |
+| zxing-cpp (default) | reads dense codes in camera frames, fast, open source | native code per ABI, no JVM tests |
+| ZXing Java (fallback) | pure Java, runs in JVM tests | misses most dense codes in camera frames |
 | ML Kit, unbundled | strong detection, small app | needs Google Play services |
 | ML Kit, bundled | strong detection | closed source under Google's terms, a model of some MB per ABI, no JVM tests |
-| zxing-cpp Android wrapper | faster and better on dense codes, open source | native code per ABI, no JVM tests |
 
-What was measured, with codes of random bytes and images made by the tests:
+What was measured:
 
-- The search for the finder patterns misses a few percent of **upright, clean** images. A second pass for images that
-  hold nothing but a code reads them.
-- A code turned by 3 degrees and tilted by 4% is harder. Of 40 single images, after trying several sizes, 36 were read
-  at 400 bytes, 29 at 900, 24 at 1700 and 31 at 2331. A camera sends many different frames, so it does better than a
-  single image; how much better was not measured.
+- Simulated camera frames of a code of 1872 bytes (version 37), 1920x1080, turned up to 6 degrees, tilted by 3%,
+  grey blacks and whites, blur and noise, 20 frames per size. At 2.5, 3, 3.5, 4 and 5 pixels per module zxing-cpp read
+  20 of 20 each time; ZXing Java read 2, 12, 14, 14 and 14. With a blur of 1 to 1.6 pixels, zxing-cpp read 11 of 20
+  at 3 pixels per module and 2 at 2.5, ZXing Java 3 and 0.
+- On a device (the instrumented tests): codes of 1881 to 2331 bytes drawn at 2.8 pixels per module and turned, in a
+  1080p frame: zxing-cpp read 10 of 10, ZXing Java 3 of 10.
+- Time on a mid-range phone: 4 ms for a 1080p frame, 12 to 17 ms for a 4K frame.
+- ZXing Java misses a few percent even of **upright, clean** images; it makes a second pass for images that hold
+  nothing but a code.
+
+The camera asks for 4K analysis frames (it takes the next lower size where there are none): a dense code on a laptop
+screen seen from a hand's length gets about 3 pixels per module at 1080p, too few with a camera's blur, and twice that
+at 4K.
+
+The native decoder's tests run on a device or an emulator: `./gradlew :uise-qr:connectedDebugAndroidTest`.
 
 To use another decoder, implement `UiseQrDecoder` (a grey image in, a result and the corners of the code out) and give
 it to `UiseQrScanner` and `uiseDecodeQrFromImage`.

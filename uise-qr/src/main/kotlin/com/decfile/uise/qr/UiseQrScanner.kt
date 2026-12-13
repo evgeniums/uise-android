@@ -70,7 +70,7 @@ fun UiseQrScanner(
     onResult: (UiseQrResult) -> Unit,
     modifier: Modifier = Modifier,
     state: UiseQrScannerState = rememberUiseQrScannerState(),
-    decoder: UiseQrDecoder = UiseZxingQrDecoder,
+    decoder: UiseQrDecoder = UiseZxingCppQrDecoder,
     imagePick: Boolean = true,
 ) {
     val context = LocalContext.current

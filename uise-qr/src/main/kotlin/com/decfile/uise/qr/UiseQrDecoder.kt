@@ -57,7 +57,7 @@ class UiseQrImage(val luminance: ByteArray, val width: Int, val height: Int, val
     }
 }
 
-/** Finds and reads one QR code. Implement it to use another decoder than [UiseZxingQrDecoder]. */
+/** Finds and reads one QR code. Implement it to use another decoder than [UiseZxingCppQrDecoder]. */
 fun interface UiseQrDecoder {
     /** The code in [image], or null. Called off the main thread. */
     fun decode(image: UiseQrImage): UiseQrDetection?

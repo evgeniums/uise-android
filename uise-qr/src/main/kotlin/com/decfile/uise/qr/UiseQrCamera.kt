@@ -42,8 +42,12 @@ import java.util.concurrent.ExecutorService
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.awaitCancellation
 
-/** The wish for the analysed frames: large enough for about five pixels per module of the densest code. */
-private val ANALYSIS_SIZE = Size(1920, 1080)
+/**
+ * The wish for the analysed frames. A dense code on a laptop screen, seen from a hand's length, gets about three pixels
+ * per module at 1080p, which is too few with a camera's blur; 4K doubles that. A camera without 4K frames gives the next
+ * lower size.
+ */
+private val ANALYSIS_SIZE = Size(3840, 2160)
 
 /** The camera behind [UiseQrScanner]: a preview and the decoding of its frames. */
 @Stable
@@ -91,7 +95,7 @@ internal class UiseQrCamera {
                         .setResolutionStrategy(
                             ResolutionStrategy(
                                 ANALYSIS_SIZE,
-                                ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER,
+                                ResolutionStrategy.FALLBACK_RULE_CLOSEST_LOWER_THEN_HIGHER,
                             ),
                         )
                         .build(),
@@ -129,8 +133,10 @@ internal class UiseQrCamera {
                 frame.use {
                     val plane = it.planes[0]
                     val buffer = plane.buffer
-                    if (luminance.size != buffer.remaining()) luminance = ByteArray(buffer.remaining())
-                    buffer.get(luminance)
+                    // Whole rows, so that a decoder can take the array as it is.
+                    val size = plane.rowStride * it.height
+                    if (luminance.size != size) luminance = ByteArray(size)
+                    buffer.get(luminance, 0, minOf(buffer.remaining(), size))
                     val detection =
                         decoder().decode(UiseQrImage(luminance, it.width, it.height, plane.rowStride)) ?: return@use
                     val found = it.foundAt(detection, mirrored)

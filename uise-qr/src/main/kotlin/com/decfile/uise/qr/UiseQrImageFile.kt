@@ -42,7 +42,7 @@ private val SCALES = listOf(1f, 0.9f, 0.8f, 1.3f, 0.65f)
 suspend fun uiseDecodeQrFromImage(
     context: Context,
     uri: Uri,
-    decoder: UiseQrDecoder = UiseZxingQrDecoder,
+    decoder: UiseQrDecoder = UiseZxingCppQrDecoder,
 ): UiseQrResult? =
     withContext(Dispatchers.IO) {
         try {

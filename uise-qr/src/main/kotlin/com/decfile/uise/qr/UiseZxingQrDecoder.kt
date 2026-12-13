@@ -30,7 +30,10 @@ import java.nio.ByteBuffer
 import java.nio.charset.CharacterCodingException
 import kotlin.math.hypot
 
-/** The decoder of the ZXing library: pure Java, no Google Play services. Reads dark and inverted codes. */
+/**
+ * The decoder of the ZXing library: pure Java, no Google Play services. Reads dark and inverted codes, but misses many
+ * dense ones in camera frames: [UiseZxingCppQrDecoder] is the default, and falls back to this one.
+ */
 object UiseZxingQrDecoder : UiseQrDecoder {
     private val hints =
         mapOf(
@@ -99,13 +102,6 @@ object UiseZxingQrDecoder : UiseQrDecoder {
         return UiseQrResult(utf8OrNull(bytes) ?: text, bytes)
     }
 
-    private fun utf8OrNull(bytes: ByteArray): String? =
-        try {
-            Charsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes)).toString()
-        } catch (_: CharacterCodingException) {
-            null
-        }
-
     /** ZXing reports the centres of the finder patterns; they are 3.5 modules inside the corners. */
     private fun cornersOf(found: Result): List<UiseQrPoint> {
         val points = found.resultPoints ?: return emptyList()
@@ -129,3 +125,11 @@ object UiseZxingQrDecoder : UiseQrDecoder {
         )
     }
 }
+
+/** [bytes] as text when they are valid UTF-8. */
+internal fun utf8OrNull(bytes: ByteArray): String? =
+    try {
+        Charsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes)).toString()
+    } catch (_: CharacterCodingException) {
+        null
+    }

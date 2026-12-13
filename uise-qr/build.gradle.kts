@@ -23,6 +23,9 @@ plugins {
 android {
     namespace = "com.decfile.uise.qr"
 
+    // The native decoder cannot run on the JVM: its tests run on a device or an emulator.
+    defaultConfig.testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
     // The base of the screenshot tests, shared by the library modules.
     sourceSets.getByName("test").kotlin.directories += "../shared-test/kotlin"
 }
@@ -32,6 +35,7 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.qrcodegen)
     implementation(libs.zxing.core)
+    implementation(libs.zxing.cpp)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.camera.core)
@@ -48,4 +52,8 @@ dependencies {
     testImplementation(libs.roborazzi.compose)
     testImplementation(libs.roborazzi.junit.rule)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
+
+    androidTestImplementation(libs.junit)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.ext.junit)
 }
