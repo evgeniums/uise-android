@@ -66,6 +66,8 @@ private enum class CatalogEntry(val title: String, val summary: String) {
     LetterIndex("Letter index", "Jumping through a sorted list"),
     ListRow("List row", "Rows and section headers"),
     NoticeCard("Notice card", "Something that needs an action"),
+    QrCode("QR code", "Text drawn as a code"),
+    QrScanner("QR scanner", "Camera, torch, image and permission"),
     SearchField("Search field", "Pill-shaped, with a clear button"),
 }
 
@@ -125,6 +127,8 @@ fun CatalogApp() {
                             CatalogEntry.LetterIndex -> LetterIndexScreen()
                             CatalogEntry.ListRow -> ListRowScreen()
                             CatalogEntry.NoticeCard -> NoticeCardScreen()
+                            CatalogEntry.QrCode -> QrCodeScreen()
+                            CatalogEntry.QrScanner -> QrScannerScreen()
                             CatalogEntry.SearchField -> SearchFieldScreen()
                         }
                     }

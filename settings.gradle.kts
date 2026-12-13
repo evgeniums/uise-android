@@ -34,4 +34,5 @@ dependencyResolutionManagement {
 rootProject.name = "uise-android"
 
 include(":uise")
+include(":uise-qr")
 include(":catalog")

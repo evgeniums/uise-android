@@ -22,6 +22,9 @@ plugins {
 
 android {
     namespace = "com.decfile.uise"
+
+    // The base of the screenshot tests, shared by the library modules.
+    sourceSets.getByName("test").kotlin.directories += "../shared-test/kotlin"
 }
 
 dependencies {

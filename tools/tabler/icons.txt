@@ -26,6 +26,11 @@ outline user-plus
 outline notebook
 outline users-group
 outline qrcode
+outline qrcode-off
+outline camera
+outline camera-off
+outline bolt
+outline bolt-off
 outline key
 outline shield-lock
 outline shield-check

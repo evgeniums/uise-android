@@ -12,6 +12,7 @@ without forking components. See [docs/tokens.md](docs/tokens.md).
 | Module | What it is |
 |---|---|
 | `:uise` | The library: `UiseTheme`, the tokens, the icons and the components (see below). |
+| `:uise-qr` | QR codes: drawing and reading them. A module of its own, so that an app without QR codes takes none of its dependencies. |
 | `:catalog` | A gallery app. Components are prototyped and reviewed here, with controls for light/dark, font scale, palette and dynamic colour. |
 | `build-logic/` | Gradle convention plugins (`uise.android.library`, `uise.android.application`, `uise.compose`, `uise.spotless`). |
 
@@ -28,6 +29,8 @@ without forking components. See [docs/tokens.md](docs/tokens.md).
 | `UiseListRow`, `UiseSectionHeader` | rows of a list and the headers between them |
 | `UiseNoticeCard` | a notice with an action and a dismissal |
 | `UiseSearchField` | a pill-shaped search field |
+| `UiseQrCode` (`:uise-qr`) | a string or bytes as a QR code, black on white in every theme |
+| `UiseQrScanner` (`:uise-qr`) | the camera with a viewfinder, torch and permission handling, or a code read from an image; see [docs/qrcode.md](docs/qrcode.md) |
 
 ## Icons
 
