@@ -66,6 +66,7 @@ private enum class CatalogEntry(val title: String, val summary: String) {
     Icons("Icons", "Tabler icons as vector drawables"),
     LetterIndex("Letter index", "Jumping through a sorted list"),
     ListRow("List row", "Rows and section headers"),
+    Markdown("Markdown", "Formatted message text, links and large emoji"),
     NoticeCard("Notice card", "Something that needs an action"),
     QrCode("QR code", "Text drawn as a code"),
     QrScanner("QR scanner", "Camera, torch, image and permission"),
@@ -128,6 +129,7 @@ fun CatalogApp() {
                             CatalogEntry.Icons -> IconsScreen()
                             CatalogEntry.LetterIndex -> LetterIndexScreen()
                             CatalogEntry.ListRow -> ListRowScreen()
+                            CatalogEntry.Markdown -> MarkdownScreen()
                             CatalogEntry.NoticeCard -> NoticeCardScreen()
                             CatalogEntry.QrCode -> QrCodeScreen()
                             CatalogEntry.QrScanner -> QrScannerScreen()
