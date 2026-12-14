@@ -115,4 +115,7 @@ val uiseIconEntries: List<UiseIconEntry> =
         UiseIconEntry("bulb", false, R.drawable.uise_ic_bulb),
         UiseIconEntry("heart", false, R.drawable.uise_ic_heart),
         UiseIconEntry("flag", false, R.drawable.uise_ic_flag),
+        UiseIconEntry("eye", false, R.drawable.uise_ic_eye),
+        UiseIconEntry("eye-off", false, R.drawable.uise_ic_eye_off),
+        UiseIconEntry("fingerprint", false, R.drawable.uise_ic_fingerprint),
     )

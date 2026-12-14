@@ -94,3 +94,6 @@ outline ball-football
 outline bulb
 outline heart
 outline flag
+outline eye
+outline eye-off
+outline fingerprint
