@@ -53,6 +53,8 @@ object UiseSearchFieldDefaults {
  * @param placeholder shown while [value] is empty.
  * @param trailing actions at the end of the field, inside the pill.
  * @param onSearch the search key of the keyboard.
+ * @param onClear the clear button was pressed, after [onValueChange] got the empty string. Deleting the text with
+ * the keyboard does not call it.
  */
 @Composable
 fun UiseSearchField(
@@ -63,6 +65,7 @@ fun UiseSearchField(
     trailing: (@Composable RowScope.() -> Unit)? = null,
     onSearch: (() -> Unit)? = null,
     enabled: Boolean = true,
+    onClear: (() -> Unit)? = null,
 ) {
     val spacing = UiseTheme.spacing
     val colors = UiseTheme.colors
@@ -102,7 +105,13 @@ fun UiseSearchField(
                     field()
                 }
                 if (value.isNotEmpty()) {
-                    IconButton(onClick = { onValueChange("") }, enabled = enabled) {
+                    IconButton(
+                        onClick = {
+                            onValueChange("")
+                            onClear?.invoke()
+                        },
+                        enabled = enabled,
+                    ) {
                         UiseIcon(
                             R.drawable.uise_ic_x,
                             contentDescription = stringResource(R.string.uise_search_clear),

@@ -86,3 +86,11 @@ outline message-circle-heart
 outline phone-incoming
 outline phone-outgoing
 outline help
+outline hand-stop
+outline paw
+outline tools-kitchen-2
+outline plane
+outline ball-football
+outline bulb
+outline heart
+outline flag

@@ -107,4 +107,12 @@ val uiseIconEntries: List<UiseIconEntry> =
         UiseIconEntry("phone-incoming", false, R.drawable.uise_ic_phone_incoming),
         UiseIconEntry("phone-outgoing", false, R.drawable.uise_ic_phone_outgoing),
         UiseIconEntry("help", false, R.drawable.uise_ic_help),
+        UiseIconEntry("hand-stop", false, R.drawable.uise_ic_hand_stop),
+        UiseIconEntry("paw", false, R.drawable.uise_ic_paw),
+        UiseIconEntry("tools-kitchen-2", false, R.drawable.uise_ic_tools_kitchen_2),
+        UiseIconEntry("plane", false, R.drawable.uise_ic_plane),
+        UiseIconEntry("ball-football", false, R.drawable.uise_ic_ball_football),
+        UiseIconEntry("bulb", false, R.drawable.uise_ic_bulb),
+        UiseIconEntry("heart", false, R.drawable.uise_ic_heart),
+        UiseIconEntry("flag", false, R.drawable.uise_ic_flag),
     )
