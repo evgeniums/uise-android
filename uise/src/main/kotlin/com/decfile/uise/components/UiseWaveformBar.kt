@@ -140,7 +140,8 @@ internal fun waveformBarColors(
  * waveform and the position and hears what the user did. Positions are fractions of the whole, never times.
  * Right to left it is mirrored.
  *
- * A tap seeks, and so does a horizontal drag; a vertical drag is left to whatever scrolls around the bar.
+ * A tap seeks, and so does a horizontal drag; a vertical drag is left to whatever scrolls around the bar, and a long
+ * press to whatever handles it there.
  *
  * @param waveform values of 0..255, in any number. More values than bars are merged by their maximum; an empty list
  *   draws flat bars, so the bar has its shape before the data arrives.
@@ -248,9 +249,12 @@ fun UiseWaveformBar(
                             }
                         } else {
                             val up = currentEvent.changes.firstOrNull { it.id == down.id }
+                            // A press held as long as a long press is not a tap: it belongs to whatever handles
+                            // long presses around the bar.
                             val tapped =
                                 up != null &&
                                     up.changedToUp() &&
+                                    up.uptimeMillis - down.uptimeMillis < viewConfiguration.longPressTimeoutMillis &&
                                     (up.position - down.position).getDistance() <= viewConfiguration.touchSlop
                             if (tapped) {
                                 up.consume()

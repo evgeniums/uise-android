@@ -136,6 +136,20 @@ class UiseWaveformBarTest {
     }
 
     @Test
+    fun aLongPressDoesNotSeek() {
+        show().performTouchInput {
+            down(center)
+            advanceEventTime(2_000)
+            up()
+        }
+
+        composeRule.runOnIdle {
+            assertEquals(emptyList<Float>(), seeks)
+            assertEquals(emptyList<Float>(), finished)
+        }
+    }
+
+    @Test
     fun aDragSeeksAsItGoesAndFinishesOnce() {
         show().drag(0.2f, 0.7f)
         composeRule.runOnIdle {
