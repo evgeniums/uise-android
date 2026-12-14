@@ -64,6 +64,7 @@ private enum class CatalogEntry(val title: String, val summary: String) {
     Badge("Badge", "A count in four colours"),
     CallBar("Call bar", "The bar of a running call"),
     Icons("Icons", "Tabler icons as vector drawables"),
+    ImageViewer("Image viewer", "Zoom, swipe, strip, paging and closing"),
     LetterIndex("Letter index", "Jumping through a sorted list"),
     ListRow("List row", "Rows and section headers"),
     Markdown("Markdown", "Formatted message text, links and large emoji"),
@@ -127,6 +128,7 @@ fun CatalogApp() {
                             CatalogEntry.Badge -> BadgeScreen()
                             CatalogEntry.CallBar -> CallBarScreen()
                             CatalogEntry.Icons -> IconsScreen()
+                            CatalogEntry.ImageViewer -> ImageViewerScreen()
                             CatalogEntry.LetterIndex -> LetterIndexScreen()
                             CatalogEntry.ListRow -> ListRowScreen()
                             CatalogEntry.Markdown -> MarkdownScreen()

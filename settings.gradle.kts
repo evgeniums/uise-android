@@ -36,4 +36,5 @@ rootProject.name = "uise-android"
 include(":uise")
 include(":uise-qr")
 include(":uise-markdown")
+include(":uise-image")
 include(":catalog")

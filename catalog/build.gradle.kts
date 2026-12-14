@@ -33,12 +33,16 @@ android {
             isMinifyEnabled = false
         }
     }
+
+    // The image viewer screen makes its large PNG and animated GIF in code, as the tests do.
+    sourceSets.getByName("main").kotlin.directories += "../sample-images/kotlin"
 }
 
 dependencies {
     implementation(project(":uise"))
     implementation(project(":uise-qr"))
     implementation(project(":uise-markdown"))
+    implementation(project(":uise-image"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
 }

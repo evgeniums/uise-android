@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Spoken name of the picture in the viewer when it has no caption or title -->
+  <string name="uise_viewer_image">Image</string>
+  <string name="uise_viewer_load_failed">The image could not be loaded</string>
+  <string name="uise_viewer_retry">Retry</string>
+  <!-- Spoken name of the progress indicator -->
+  <string name="uise_viewer_loading">Loading</string>
+  <!-- The place of the picture on screen in the whole sequence: "3 of 40" -->
+  <string name="uise_viewer_counter">%1$d of %2$d</string>
+  <string name="uise_viewer_close">Close</string>
+  <!-- Turns the picture by a quarter, counterclockwise -->
+  <string name="uise_viewer_rotate">Rotate</string>
+  <string name="uise_viewer_play">Play</string>
+  <string name="uise_viewer_pause">Pause</string>
+  <!-- Opens the menu of the actions that have no button of their own -->
+  <string name="uise_viewer_more">More</string>
+  <!-- Spoken name of the row of small pictures under the image -->
+  <string name="uise_viewer_strip">Pictures</string>
+</resources>

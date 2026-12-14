@@ -58,6 +58,7 @@ val uiseIconEntries: List<UiseIconEntry> =
         UiseIconEntry("palette", false, R.drawable.uise_ic_palette),
         UiseIconEntry("language", false, R.drawable.uise_ic_language),
         UiseIconEntry("photo", false, R.drawable.uise_ic_photo),
+        UiseIconEntry("rotate", false, R.drawable.uise_ic_rotate),
         UiseIconEntry("info-circle", false, R.drawable.uise_ic_info_circle),
         UiseIconEntry("dots-vertical", false, R.drawable.uise_ic_dots_vertical),
         UiseIconEntry("plug-connected", false, R.drawable.uise_ic_plug_connected),

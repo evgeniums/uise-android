@@ -123,3 +123,13 @@ SOFTWARE.
 
 The table of emoji code points in uise-markdown is generated from the emoji pack of uise-desktop
 (https://github.com/evgeniums/uise-desktop), which is selected with the data of Noto Emoji and gemoji.
+
+----
+
+This product uses Telephoto (https://github.com/saket/telephoto), Copyright Saket Narayan, licensed under the
+Apache License, Version 2.0.
+
+----
+
+This product uses Okio (https://github.com/square/okio), through Telephoto, Copyright Square, Inc., licensed under
+the Apache License, Version 2.0.
