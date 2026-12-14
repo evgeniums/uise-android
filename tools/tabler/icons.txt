@@ -44,7 +44,9 @@ outline plug-connected
 outline plug-connected-x
 outline arrow-left mirror
 outline chevron-down
+outline chevron-left mirror
 outline chevron-right mirror
+outline chevron-up
 outline pencil
 outline x
 outline check

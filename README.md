@@ -27,6 +27,7 @@ without forking components. See [docs/tokens.md](docs/tokens.md).
 | `UiseAvatar` | initials or image, with a presence dot |
 | `UiseAvatarStack` | overlapping avatars with a count, as one button |
 | `UiseBadge` | a count; abbreviated from a thousand on ("1.2K", "3.4M"), also as the function `uiseCountText` |
+| `UiseCalendar`, `UiseCalendarSheet` | a calendar that picks one day or a range of days, with tabs, in a bottom sheet; see [docs/calendar.md](docs/calendar.md) |
 | `UiseCallBar` | the bar of a running call, under or behind the status bar |
 | `UiseEmojiPanel`, `UiseEmojiPickerSheet` (`:uise-emoji`) | emoji by category and search, with recently used ones and skin tones; see [docs/emoji.md](docs/emoji.md) |
 | `UiseIcon` | a one-colour icon |
