@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Titles of the screen shown before sending. It has no items only for a moment. -->
+  <string name="uise_attach_title_empty">Send files</string>
+  <string name="uise_attach_title_image">Send an image</string>
+  <string name="uise_attach_title_file">Send as a file</string>
+  <plurals name="uise_attach_title_images">
+    <item quantity="one">%d image selected</item>
+    <item quantity="other">%d images selected</item>
+  </plurals>
+  <plurals name="uise_attach_title_files">
+    <item quantity="one">%d file selected</item>
+    <item quantity="other">%d files selected</item>
+  </plurals>
+  <!-- The message when more items were added than the limit allows: two sentences, shown one after the other. -->
+  <plurals name="uise_attach_limit">
+    <item quantity="one">At most %d file can be sent at once.</item>
+    <item quantity="other">At most %d files can be sent at once.</item>
+  </plurals>
+  <!-- The quantity is the number of files that were refused -->
+  <plurals name="uise_attach_rejected">
+    <item quantity="one">The file was not added.</item>
+    <item quantity="other">None of the %d files were added.</item>
+  </plurals>
+  <!-- %1$s: the sentence about the limit, %2$s: the sentence about the files that were refused -->
+  <string name="uise_attach_over_limit">%1$s %2$s</string>
+  <!-- Spoken name of the cross that leaves without sending, and the button of a dialog -->
+  <string name="uise_attach_cancel">Cancel</string>
+  <string name="uise_attach_send">Send</string>
+  <!-- Spoken name of the button that adds more files -->
+  <string name="uise_attach_add">Add files</string>
+  <string name="uise_attach_comment">Add a comment…</string>
+  <!-- Spoken name of the menu of one file: %s is its name -->
+  <string name="uise_attach_options_of">Options of %s</string>
+  <string name="uise_attach_edit">Edit image</string>
+  <!-- An item of a menu and the title of a dialog -->
+  <string name="uise_attach_rename">Rename file</string>
+  <!-- The button that takes the new name -->
+  <string name="uise_attach_rename_confirm">Rename</string>
+  <string name="uise_attach_remove">Remove</string>
+  <!-- The options of a send -->
+  <string name="uise_attach_full_quality">Full quality</string>
+  <string name="uise_attach_as_documents">Send as documents</string>
+  <string name="uise_attach_group">Group items</string>
+  <string name="uise_attach_remember">Remember this choice</string>
+  <!-- The places items come from, under their icons -->
+  <string name="uise_attach_photos">Photos</string>
+  <string name="uise_attach_file">File</string>
+  <string name="uise_attach_camera">Camera</string>
+  <string name="uise_attach_camera_denied">Camera access was not allowed.</string>
+  <string name="uise_attach_camera_off">Camera access is off. Allow it in the app settings.</string>
+  <string name="uise_attach_open_settings">Open settings</string>
+  <string name="uise_attach_failed">That could not be opened.</string>
+  <!-- The quantity is the number of picked files that could not be read -->
+  <plurals name="uise_attach_unreadable">
+    <item quantity="one">%d file could not be read.</item>
+    <item quantity="other">%d files could not be read.</item>
+  </plurals>
+</resources>
