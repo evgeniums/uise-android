@@ -18,5 +18,5 @@ package com.decfile.uise.components
 
 import org.robolectric.annotation.Config
 
-@Config(sdk = [34], qualifiers = "w360dp-h1900dp-xxhdpi")
+@Config(sdk = [34], qualifiers = "w360dp-h2300dp-xxhdpi")
 class UiseIconScreenshotTest : GalleryScreenshotTest("icon", { UiseIconGallery() })

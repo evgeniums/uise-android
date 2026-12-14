@@ -125,3 +125,25 @@ outline file-type-php
 outline file-type-sql
 outline file-type-rs
 outline file-type-vue
+outline bold
+outline italic
+outline underline
+outline strikethrough
+outline code
+outline h-1
+outline h-2
+outline h-3
+outline heading
+outline list mirror
+outline list-numbers mirror
+outline indent-increase mirror
+outline indent-decrease mirror
+outline blockquote
+outline source-code
+outline separator-horizontal
+outline unlink
+outline clear-formatting
+outline dots
+outline typography
+outline markdown
+outline letter-case
