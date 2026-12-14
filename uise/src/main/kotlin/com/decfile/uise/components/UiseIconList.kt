@@ -146,4 +146,5 @@ val uiseIconEntries: List<UiseIconEntry> =
         UiseIconEntry("file-type-sql", false, R.drawable.uise_ic_file_type_sql),
         UiseIconEntry("file-type-rs", false, R.drawable.uise_ic_file_type_rs),
         UiseIconEntry("file-type-vue", false, R.drawable.uise_ic_file_type_vue),
+        UiseIconEntry("player-record", false, R.drawable.uise_ic_player_record),
     )

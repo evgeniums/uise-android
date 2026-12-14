@@ -75,6 +75,8 @@ private enum class CatalogEntry(val title: String, val summary: String) {
     QrCode("QR code", "Text drawn as a code"),
     QrScanner("QR scanner", "Camera, torch, image and permission"),
     SearchField("Search field", "Pill-shaped, with a clear button"),
+    VoiceRecorder("Voice recorder", "Hold to record, slide to lock or cancel"),
+    WaveformBar("Waveform bar", "Played and unplayed, seek and crop"),
 }
 
 @Composable
@@ -142,6 +144,8 @@ fun CatalogApp() {
                             CatalogEntry.QrCode -> QrCodeScreen()
                             CatalogEntry.QrScanner -> QrScannerScreen()
                             CatalogEntry.SearchField -> SearchFieldScreen()
+                            CatalogEntry.VoiceRecorder -> VoiceRecorderScreen()
+                            CatalogEntry.WaveformBar -> WaveformBarScreen()
                         }
                     }
                 }

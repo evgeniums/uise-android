@@ -52,6 +52,15 @@ Every one has a default that follows `isLight`, so a brand sets only what it wan
 Every text colour reaches 4.5:1, and the read ticks 3:1, on each surface it can be on: the bubbles at rest and selected,
 a tinted block inside them and, for the names of senders, the chat background (`UiseColorsContrastTest`).
 
+## Colours derived from tokens
+
+| Component | Colour | Mixed from |
+|---|---|---|
+| `UiseWaveformBar` | unplayed bars and the track | 72 % of the played colour (`primary`, or what the caller gives) over the background it lies on |
+
+The unplayed bars reach 3:1 against the surface, a card and a message bubble in both default palettes
+(`UiseColorsContrastTest`).
+
 ## Branding an app
 
 A brand is a set of token values. Start from the defaults and replace what differs:

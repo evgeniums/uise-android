@@ -125,3 +125,4 @@ outline file-type-php
 outline file-type-sql
 outline file-type-rs
 outline file-type-vue
+outline player-record
