@@ -44,6 +44,8 @@ import kotlinx.coroutines.launch
  *
  * @param largeEmoji draws a text of one to three emoji large ([UiseMarkdownDocument.isEmojiOnly]).
  * @param onCopyCode called by the copy button of a block of code; `null` copies to the clipboard.
+ * @param onLinkLongClick called by a long press on a link, which then does not open; to show a menu for the link.
+ *   `null` leaves long presses on links to Compose, which opens a link that is held and lifted.
  */
 @Composable
 fun UiseMarkdownText(
@@ -55,9 +57,10 @@ fun UiseMarkdownText(
     style: UiseMarkdownStyle = UiseMarkdownDefaults.style(),
     largeEmoji: Boolean = true,
     onCopyCode: ((code: String) -> Unit)? = null,
+    onLinkLongClick: ((url: String) -> Unit)? = null,
 ) {
     val document = remember(text, format, options) { uiseParseMarkdown(text, format, options) }
-    UiseMarkdownText(document, onLinkClick, modifier, style, largeEmoji, onCopyCode)
+    UiseMarkdownText(document, onLinkClick, modifier, style, largeEmoji, onCopyCode, onLinkLongClick)
 }
 
 /** Shows a [document] made by [uiseParseMarkdown]; see the overload that takes a text. */
@@ -69,6 +72,7 @@ fun UiseMarkdownText(
     style: UiseMarkdownStyle = UiseMarkdownDefaults.style(),
     largeEmoji: Boolean = true,
     onCopyCode: ((code: String) -> Unit)? = null,
+    onLinkLongClick: ((url: String) -> Unit)? = null,
 ) {
     if (largeEmoji && document.isEmojiOnly) {
         UiseLargeEmoji(document.emojiOnly, style, modifier)
@@ -77,9 +81,16 @@ fun UiseMarkdownText(
     val currentLinkClick by rememberUpdatedState(onLinkClick)
     val copy = onCopyCode ?: rememberClipboardCopy()
     val currentCopy by rememberUpdatedState(copy)
+    val currentLongClick by rememberUpdatedState(onLinkLongClick)
+    val longClicks = onLinkLongClick != null
     val scope =
-        remember(style) {
-            MarkdownScope(style, onLink = { currentLinkClick(it) }, onCopy = { currentCopy(it) })
+        remember(style, longClicks) {
+            MarkdownScope(
+                style,
+                onLink = { currentLinkClick(it) },
+                onCopy = { currentCopy(it) },
+                onLinkLongClick = if (longClicks) ({ url -> currentLongClick?.invoke(url) }) else null,
+            )
         }
     // Lists, quotes and tables follow the direction of the text, as `dir="auto"` does in a browser: an English
     // message keeps its markers on the left in a right-to-left app.
