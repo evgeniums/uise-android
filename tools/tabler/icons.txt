@@ -37,6 +37,7 @@ outline shield-check
 outline palette
 outline language
 outline photo
+outline rotate
 outline info-circle
 outline dots-vertical
 outline plug-connected

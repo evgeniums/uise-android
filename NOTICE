@@ -62,3 +62,13 @@ SOFTWARE.
 
 This product uses zxing-cpp (https://github.com/zxing-cpp/zxing-cpp), Copyright Axel Waggershauser and the
 zxing-cpp authors, licensed under the Apache License, Version 2.0.
+
+----
+
+This product uses Telephoto (https://github.com/saket/telephoto), Copyright Saket Narayan, licensed under the
+Apache License, Version 2.0.
+
+----
+
+This product uses Okio (https://github.com/square/okio), through Telephoto, Copyright Square, Inc., licensed under
+the Apache License, Version 2.0.
