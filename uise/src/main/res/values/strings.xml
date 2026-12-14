@@ -28,4 +28,27 @@
   <string name="uise_calendar_show_days">Show days</string>
   <!-- Spoken for the current day. %1$s is its date in full -->
   <string name="uise_calendar_today">Today, %1$s</string>
+  <!-- Spoken name of the waveform of a recording, which shows and sets how far it has played -->
+  <string name="uise_waveform">Waveform</string>
+  <!-- Audio player: spoken names of the button before the title -->
+  <string name="uise_audio_player_play">Play</string>
+  <string name="uise_audio_player_pause">Pause</string>
+  <string name="uise_audio_player_loading">Loading</string>
+  <!-- Audio player: what a tap on the title does -->
+  <string name="uise_audio_player_title_action">Go to message</string>
+  <!-- Audio player: what follows the title. %1$s is, for example, the day and time of a message -->
+  <string name="uise_audio_player_title_tail">" · %1$s"</string>
+  <!-- Audio player: spoken for the mark that the sound goes to the earpiece -->
+  <string name="uise_audio_player_earpiece">Playing through the earpiece</string>
+  <!-- Audio player: spoken name of the button that opens the list of speeds -->
+  <string name="uise_audio_player_speed">Playback speed</string>
+  <!-- Audio player: a speed. %1$s is a number, e.g. "1.5×" -->
+  <string name="uise_audio_player_speed_value">%1$s×</string>
+  <!-- Audio player: spoken name of the button that stops the playing and takes the bar away -->
+  <string name="uise_audio_player_close">Close player</string>
+  <!-- Audio player: spoken name of the progress, and its state. %1$s is the position, %2$s the duration -->
+  <string name="uise_audio_player_position">Position</string>
+  <string name="uise_audio_player_position_of">%1$s of %2$s</string>
+  <!-- The duration after a running position, "0:05 / 0:12". %1$s is the duration -->
+  <string name="uise_audio_clock_duration">" / %1$s"</string>
 </resources>

@@ -38,6 +38,7 @@ without forking components. See [docs/tokens.md](docs/tokens.md).
 | `UiseMarkdownText` (`:uise-markdown`) | message text in markdown or plain, with links to tap and one to three emoji shown large; see [docs/markdown.md](docs/markdown.md) |
 | `UiseNoticeCard` | a notice with an action and a dismissal |
 | `UiseSearchField` | a pill-shaped search field |
+| `UiseAudioPlayerBar` | the bar of what is playing: title, play and pause, position, waveform or line, duration, speed and close. It plays nothing |
 | `UiseImageCropper`, `UiseImageCropperDialog` (`:uise-image`) | a screen that places a picture under a circular or rectangular mask and cuts it at a given size; see [docs/imagecropper.md](docs/imagecropper.md) |
 | `UiseImageViewer`, `UiseImageViewerDialog` (`:uise-image`) | a full-screen viewer of pictures that load on demand: zoom, swipe, a strip of thumbnails, actions, animated pictures, opening out of a thumbnail; see [docs/imageviewer.md](docs/imageviewer.md) |
 | `UiseReactionBar` (`:uise-emoji`) | a row of reactions with a button for more |
