@@ -14,6 +14,7 @@ without forking components. See [docs/tokens.md](docs/tokens.md).
 | `:uise` | The library: `UiseTheme`, the tokens, the icons and the components (see below). |
 | `:uise-qr` | QR codes: drawing and reading them. A module of its own, so that an app without QR codes takes none of its dependencies. |
 | `:uise-markdown` | Message text in markdown or plain, with links and large emoji. A module of its own, for its parser libraries. |
+| `:uise-editor` | A rich-text field that writes markdown, and its formatting toolbar. A module of its own, as it depends on `:uise-markdown`. |
 | `:uise-image` | The full-screen image viewer and the image cropper, the viewer on [Telephoto](https://github.com/saket/telephoto). A module of its own for the same reason. |
 | `:uise-emoji` | Emoji: a picker and a reaction bar. A module of its own, for the same reason. |
 | `:uise-attach` | Picking files with the system's pickers and camera, and checking them before they are sent. |
@@ -41,6 +42,7 @@ without forking components. See [docs/tokens.md](docs/tokens.md).
 | `UiseImageCropper`, `UiseImageCropperDialog` (`:uise-image`) | a screen that places a picture under a circular or rectangular mask and cuts it at a given size; see [docs/imagecropper.md](docs/imagecropper.md) |
 | `UiseImageViewer`, `UiseImageViewerDialog` (`:uise-image`) | a full-screen viewer of pictures that load on demand: zoom, swipe, a strip of thumbnails, actions, animated pictures, opening out of a thumbnail; see [docs/imageviewer.md](docs/imageviewer.md) |
 | `UiseReactionBar` (`:uise-emoji`) | a row of reactions with a button for more |
+| `UiseRichTextField`, `UiseRichTextToolbar`, `UiseLinkDialog` (`:uise-editor`) | a text field that formats as you type and writes markdown, its toolbar with a ⋯ grid, and a link dialog; see [docs/editor.md](docs/editor.md) |
 | `UiseQrCode` (`:uise-qr`) | a string or bytes as a QR code, black on white in every theme |
 | `UiseQrScanner` (`:uise-qr`) | the camera with a viewfinder, torch and permission handling, or a code read from an image; see [docs/qrcode.md](docs/qrcode.md) |
 

@@ -215,6 +215,16 @@ class UiseMarkdownParserTest {
     }
 
     @Test
+    fun escapedTaskBoxIsText() {
+        val found = blocks("- \\[x\\] text\n- &#91; ] entity\n> 1. [X]\ttab").map { if (it is Quote) it.blocks.single() else it }
+        assertEquals(listOf(null, null), items(found[0]).map { it.checked })
+        assertEquals(listOf(paragraph("[x] text")), items(found[0])[0].blocks)
+        assertEquals(listOf(paragraph("[ ] entity")), items(found[0])[1].blocks)
+        assertEquals(listOf(true), items(found[1]).map { it.checked })
+        assertEquals(listOf(paragraph("tab")), items(found[1])[0].blocks)
+    }
+
+    @Test
     fun nestedQuote() {
         val outer = blocks("> level one\n> > level two").single() as Quote
         assertEquals(paragraph("level one"), outer.blocks[0])
