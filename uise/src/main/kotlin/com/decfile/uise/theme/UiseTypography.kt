@@ -26,15 +26,17 @@ import androidx.compose.ui.text.font.FontFamily
  *
  * To brand the type, pass your own [fontFamily] (bundle the font in the app) or a whole [material] scale.
  * Sizes are in `sp`, so they follow the system font scale; layouts must tolerate 200%.
+ *
+ * [message] is apart from the scale so that an app can size chat text on its own, for example by a setting of the
+ * user, without changing other text.
  */
 @Immutable
 class UiseTypography(
     val fontFamily: FontFamily = FontFamily.Default,
     val material: Typography = Typography().withFontFamily(fontFamily),
-) {
     /** Text of a chat message. */
-    val message: TextStyle get() = material.bodyLarge
-
+    val message: TextStyle = material.bodyLarge,
+) {
     /** Secondary lines: time stamps, captions. */
     val caption: TextStyle get() = material.labelSmall
 }

@@ -21,7 +21,7 @@ UiseTheme(darkTheme = false) {
 | Token | What it holds |
 |---|---|
 | `UiseColors` | All Material 3 colour roles, plus `success`/`warning` (with containers), the `avatarPalette` and `onAvatar`, and the colours of chat bubbles (below). `isLight` selects the light or dark Material scheme. |
-| `UiseTypography` | A `fontFamily` and the Material 3 type scale built on it. `message` and `caption` are the styles for chat text and time stamps. |
+| `UiseTypography` | A `fontFamily` and the Material 3 type scale built on it. `message` and `caption` are the styles for chat text and time stamps. `message` is `bodyLarge` unless you pass another style, e.g. to size chat text on its own. |
 | `UiseShapes` | Five corner radii (`extraSmall` 4 dp … `extraLarge` 28 dp). |
 | `UiseSpacing` | A 4 dp grid: `xxs` 2, `xs` 4, `sm` 8, `md` 12, `lg` 16, `xl` 24, `xxl` 32, `xxxl` 48 dp. |
 | `UiseMotion` | Durations (100 / 250 / 400 ms), the Material easing curves and ready-made specs `short()`, `medium()`, `enter()`, `exit()`. They collapse to zero duration when the user turned system animations off. |
