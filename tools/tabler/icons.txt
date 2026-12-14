@@ -85,3 +85,6 @@ outline message-circle-heart
 outline phone-incoming
 outline phone-outgoing
 outline help
+outline eye
+outline eye-off
+outline fingerprint

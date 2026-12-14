@@ -106,4 +106,7 @@ val uiseIconEntries: List<UiseIconEntry> =
         UiseIconEntry("phone-incoming", false, R.drawable.uise_ic_phone_incoming),
         UiseIconEntry("phone-outgoing", false, R.drawable.uise_ic_phone_outgoing),
         UiseIconEntry("help", false, R.drawable.uise_ic_help),
+        UiseIconEntry("eye", false, R.drawable.uise_ic_eye),
+        UiseIconEntry("eye-off", false, R.drawable.uise_ic_eye_off),
+        UiseIconEntry("fingerprint", false, R.drawable.uise_ic_fingerprint),
     )
