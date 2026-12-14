@@ -17,4 +17,23 @@
   <string name="uise_viewer_more">More</string>
   <!-- Spoken name of the row of small pictures under the image -->
   <string name="uise_viewer_strip">Pictures</string>
+  <!-- The title of the screen that cuts a picture: the user drags it and pinches it under a fixed frame -->
+  <string name="uise_cropper_title">Move and scale</string>
+  <!-- Spoken name of the cross that leaves the screen without a picture -->
+  <string name="uise_cropper_close">Close</string>
+  <string name="uise_cropper_cancel">Cancel</string>
+  <!-- Takes the picture as it lies under the frame -->
+  <string name="uise_cropper_done">Done</string>
+  <!-- Turns the picture by a quarter, counterclockwise -->
+  <string name="uise_cropper_rotate">Rotate</string>
+  <!-- Puts the picture back as it was at the start -->
+  <string name="uise_cropper_reset">Reset</string>
+  <string name="uise_cropper_load_failed">This picture could not be opened</string>
+  <!-- Spoken name of the progress indicator -->
+  <string name="uise_cropper_loading">Loading</string>
+  <!-- Spoken name of the picture being placed -->
+  <string name="uise_cropper_picture">Picture</string>
+  <!-- Actions of a screen reader on the picture -->
+  <string name="uise_cropper_zoom_in">Zoom in</string>
+  <string name="uise_cropper_zoom_out">Zoom out</string>
 </resources>

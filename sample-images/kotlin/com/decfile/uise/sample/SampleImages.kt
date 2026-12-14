@@ -16,6 +16,9 @@
 
 package com.decfile.uise.sample
 
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
 import java.io.ByteArrayOutputStream
 import java.io.DataOutputStream
 import java.io.OutputStream
@@ -24,6 +27,28 @@ import java.util.zip.DeflaterOutputStream
 
 /** Image files made in code, for tests and the catalog, so that no picture has to be committed. */
 object SampleImages {
+    /**
+     * A picture in four quarters, each of one colour (0xRRGGBB): top left, top right, bottom left and bottom
+     * right. Where it was cut or turned can be told from the colours.
+     */
+    fun quadrants(width: Int, height: Int, colors: List<Int> = QuadrantColors): Bitmap {
+        require(colors.size == 4) { "One colour for each quarter" }
+        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        val halfWidth = width / 2f
+        val halfHeight = height / 2f
+        colors.forEachIndexed { index, color ->
+            val left = (index % 2) * halfWidth
+            val top = (index / 2) * halfHeight
+            val paint = Paint().apply { this.color = color or 0xFF000000.toInt() }
+            canvas.drawRect(left, top, left + halfWidth, top + halfHeight, paint)
+        }
+        return bitmap
+    }
+
+    /** Red, green, blue and yellow. */
+    val QuadrantColors = listOf(0xD02020, 0x20A040, 0x2050D0, 0xE0C020)
+
     /**
      * A PNG checkerboard of [block] pixel squares in [first] and [second] (0xRRGGBB). It is written row by row,
      * so that a picture far too large to hold in memory can be made.

@@ -65,6 +65,7 @@ private enum class CatalogEntry(val title: String, val summary: String) {
     CallBar("Call bar", "The bar of a running call"),
     Emoji("Emoji picker", "A panel in a sheet and a bar of reactions"),
     Icons("Icons", "Tabler icons as vector drawables"),
+    ImageCropper("Image cropper", "A picture placed under a mask and cut"),
     ImageViewer("Image viewer", "Zoom, swipe, strip, paging and closing"),
     LetterIndex("Letter index", "Jumping through a sorted list"),
     ListRow("List row", "Rows and section headers"),
@@ -130,6 +131,7 @@ fun CatalogApp() {
                             CatalogEntry.CallBar -> CallBarScreen()
                             CatalogEntry.Emoji -> EmojiPickerScreen()
                             CatalogEntry.Icons -> IconsScreen()
+                            CatalogEntry.ImageCropper -> ImageCropperScreen()
                             CatalogEntry.ImageViewer -> ImageViewerScreen()
                             CatalogEntry.LetterIndex -> LetterIndexScreen()
                             CatalogEntry.ListRow -> ListRowScreen()
