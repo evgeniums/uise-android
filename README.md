@@ -18,6 +18,7 @@ without forking components. See [docs/tokens.md](docs/tokens.md).
 | `:uise-image` | The full-screen image viewer and the image cropper, the viewer on [Telephoto](https://github.com/saket/telephoto). A module of its own for the same reason. |
 | `:uise-emoji` | Emoji: a picker and a reaction bar. A module of its own, for the same reason. |
 | `:uise-attach` | Picking files with the system's pickers and camera, and checking them before they are sent. |
+| `:uise-voice` | Recording a voice message: the microphone button with its hold, lock and cancel gestures, and the recorder panel. A module of its own, so that an app without voice messages takes none of it. |
 | `:catalog` | A gallery app. Components are prototyped and reviewed here, with controls for light/dark, font scale, palette and dynamic colour. |
 | `build-logic/` | Gradle convention plugins (`uise.android.library`, `uise.android.application`, `uise.compose`, `uise.spotless`). |
 
@@ -39,6 +40,7 @@ without forking components. See [docs/tokens.md](docs/tokens.md).
 | `UiseMarkdownText` (`:uise-markdown`) | message text in markdown or plain, with links to tap and one to three emoji shown large; see [docs/markdown.md](docs/markdown.md) |
 | `UiseNoticeCard` | a notice with an action and a dismissal |
 | `UiseSearchField` | a pill-shaped search field |
+| `UiseVoiceComposer` (`:uise-voice`) | a composer that records voice messages: hold the microphone, slide to lock or cancel; pause, listen, cut and comment; see [docs/voice-recorder.md](docs/voice-recorder.md) |\n| `UiseWaveformBar` | the waveform of a recording, or a plain line: played and unplayed parts, seek by tap and drag, and two handles that crop |
 | `UiseImageCropper`, `UiseImageCropperDialog` (`:uise-image`) | a screen that places a picture under a circular or rectangular mask and cuts it at a given size; see [docs/imagecropper.md](docs/imagecropper.md) |
 | `UiseImageViewer`, `UiseImageViewerDialog` (`:uise-image`) | a full-screen viewer of pictures that load on demand: zoom, swipe, a strip of thumbnails, actions, animated pictures, opening out of a thumbnail; see [docs/imageviewer.md](docs/imageviewer.md) |
 | `UiseReactionBar` (`:uise-emoji`) | a row of reactions with a button for more |

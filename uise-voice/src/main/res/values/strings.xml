@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Spoken name of the microphone button that records a voice message -->
+  <string name="uise_voice_record">Record voice message</string>
+  <!-- What a screen reader says a double tap on the microphone button does -->
+  <string name="uise_voice_start">Start recording</string>
+  <!-- Shown above the microphone button after a press that was too short to make a message -->
+  <string name="uise_voice_hold_hint">Hold to record, release to send</string>
+  <!-- Spoken name of the button that sends the recording -->
+  <string name="uise_voice_send">Send voice message</string>
+  <!-- Spoken name of the button that sends what was typed; it stands where the microphone button stands -->
+  <string name="uise_voice_send_text">Send</string>
+  <!-- Shown beside the recording time while the microphone is held; the finger slides that way to cancel -->
+  <string name="uise_voice_slide_to_cancel">Slide to cancel</string>
+  <!-- Spoken name of the button that throws the recording away -->
+  <string name="uise_voice_delete">Delete recording</string>
+  <!-- Spoken name of the button that pauses the recording -->
+  <string name="uise_voice_pause">Pause recording</string>
+  <!-- Spoken name of the button that goes on recording after a pause -->
+  <string name="uise_voice_resume">Resume recording</string>
+  <!-- Spoken name of the button that plays the paused recording -->
+  <string name="uise_voice_listen">Listen</string>
+  <!-- Spoken name of the button that pauses the playback of the recording -->
+  <string name="uise_voice_listen_pause">Pause playback</string>
+  <!-- Placeholder of the text field for a comment sent with the voice message -->
+  <string name="uise_voice_comment">Add a comment</string>
+  <!-- The length of the recording shown after the playback position, as in "0:03.0 / 0:08.0". %1$s is the length -->
+  <string name="uise_voice_of_length">" / %1$s"</string>
+  <!-- Title of the question asked before a long recording is thrown away -->
+  <string name="uise_voice_discard_title">Discard voice message?</string>
+  <!-- Button of that question: throw the recording away -->
+  <string name="uise_voice_discard">Discard</string>
+  <!-- Button of that question: keep the recording -->
+  <string name="uise_voice_keep">Keep</string>
+  <!-- Said by a screen reader when recording begins or goes on -->
+  <string name="uise_voice_state_recording">Recording</string>
+  <!-- Said by a screen reader when recording is paused -->
+  <string name="uise_voice_state_paused">Recording paused</string>
+  <!-- Said by a screen reader when the recording starts to play -->
+  <string name="uise_voice_state_listening">Playing recording</string>
+  <!-- Said by a screen reader when the recording has been sent or thrown away -->
+  <string name="uise_voice_state_stopped">Recording stopped</string>
+  <!-- A length of time, spoken by a screen reader -->
+  <plurals name="uise_voice_seconds">
+    <item quantity="one">%1$d second</item>
+    <item quantity="other">%1$d seconds</item>
+  </plurals>
+  <!-- Playback position and length, spoken by a screen reader, as in "3 of 8 seconds". %1$d is the position in seconds, %2$s the length with its unit -->
+  <string name="uise_voice_position">%1$d of %2$s</string>
+</resources>

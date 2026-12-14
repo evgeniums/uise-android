@@ -147,3 +147,4 @@ outline dots
 outline typography
 outline markdown
 outline letter-case
+outline player-record
