@@ -148,3 +148,4 @@ outline typography
 outline markdown
 outline letter-case
 outline player-record
+outline ear

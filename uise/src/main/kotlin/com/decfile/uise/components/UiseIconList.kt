@@ -169,4 +169,5 @@ val uiseIconEntries: List<UiseIconEntry> =
         UiseIconEntry("markdown", false, R.drawable.uise_ic_markdown),
         UiseIconEntry("letter-case", false, R.drawable.uise_ic_letter_case),
         UiseIconEntry("player-record", false, R.drawable.uise_ic_player_record),
+        UiseIconEntry("ear", false, R.drawable.uise_ic_ear),
     )

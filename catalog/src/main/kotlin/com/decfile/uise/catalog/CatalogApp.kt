@@ -60,6 +60,7 @@ private enum class ThemeMode(val title: String) {
 private enum class CatalogEntry(val title: String, val summary: String) {
     Album("Album", "The images of a message as tiles"),
     Attach("Attach and send", "The screen before files are sent"),
+    AudioPlayer("Audio player", "The bar of what is playing"),
     Avatar("Avatar", "Initials, image, presence dot"),
     AvatarStack("Avatar stack", "Overlapping avatars with a count"),
     Badge("Badge", "A count in four colours"),
@@ -131,6 +132,7 @@ fun CatalogApp() {
                         when (entry) {
                             CatalogEntry.Album -> AlbumScreen()
                             CatalogEntry.Attach -> AttachScreen()
+                            CatalogEntry.AudioPlayer -> AudioPlayerScreen()
                             CatalogEntry.Avatar -> AvatarScreen()
                             CatalogEntry.AvatarStack -> AvatarStackScreen()
                             CatalogEntry.Badge -> BadgeScreen()
