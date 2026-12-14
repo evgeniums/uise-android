@@ -17,6 +17,7 @@
 package com.decfile.uise.theme
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -65,11 +66,64 @@ class UiseColorsContrastTest {
         assertTrue("$label outline: contrast $outline < 3", outline >= 3.0)
     }
 
+    /**
+     * Every text colour of a message on every surface it can be on. A tinted block is a reply, a forward comment
+     * or a button: the time row can lie on it too. Selected bubbles take the tint of own ones.
+     */
+    private fun checkBubbles(label: String, c: UiseColors) {
+        val failures = mutableListOf<String>()
+
+        fun need(surface: String, background: Color, role: String, foreground: Color, minimum: Double = 4.5) {
+            val ratio = contrast(background, foreground)
+            if (ratio < minimum) failures += "$role on $surface: %.2f < $minimum".format(ratio)
+        }
+
+        fun message(surface: String, background: Color, received: Boolean, own: Boolean) {
+            need(surface, background, "onBubble", c.onBubble)
+            need(surface, background, "onBubbleVariant", c.onBubbleVariant)
+            need(surface, background, "bubbleAccent", c.bubbleAccent)
+            need(surface, background, "link", c.link)
+            need(surface, background, "mention", c.mention)
+            need(surface, background, "error", c.error)
+            if (received) need(surface, background, "bubbleTimeIncoming", c.bubbleTimeIncoming)
+            if (own) {
+                need(surface, background, "bubbleTimeOutgoing", c.bubbleTimeOutgoing)
+                // The ticks are a shape, not text.
+                need(surface, background, "statusRead", c.statusRead, 3.0)
+            }
+        }
+
+        fun senders(surface: String, background: Color) =
+            c.senderPalette.forEachIndexed { i, sender -> need(surface, background, "sender[$i]", sender) }
+
+        message("a received bubble", c.bubbleIncoming, received = true, own = false)
+        message("an own bubble", c.bubbleOutgoing, received = false, own = true)
+        message("a selected bubble", c.bubbleSelected, received = true, own = true)
+        message("a tinted block, received", c.bubbleTint.compositeOver(c.bubbleIncoming), received = true, own = false)
+        val tintedOwn = c.bubbleTintOutgoing.compositeOver(c.bubbleOutgoing)
+        message("a tinted block, own", tintedOwn, received = false, own = true)
+        val tintedSelected = c.bubbleTintOutgoing.compositeOver(c.bubbleSelected)
+        message("a tinted block, selected", tintedSelected, received = true, own = true)
+        // A sender is named in a received bubble, and above emoji or an image that have none.
+        senders("a received bubble", c.bubbleIncoming)
+        senders("a selected bubble", c.bubbleSelected)
+        senders("the chat background", c.chatBackground)
+        need("a pill", c.chatPill.compositeOver(c.chatBackground), "onBubbleVariant", c.onBubbleVariant)
+
+        assertTrue("$label: ${failures.joinToString("; ")}", failures.isEmpty())
+    }
+
     @Test
     fun lightPaletteIsReadable() = check("light", lightUiseColors())
 
     @Test
     fun darkPaletteIsReadable() = check("dark", darkUiseColors())
+
+    @Test
+    fun lightBubblesAreReadable() = checkBubbles("light", lightUiseColors())
+
+    @Test
+    fun darkBubblesAreReadable() = checkBubbles("dark", darkUiseColors())
 
     @Test
     fun lightAndDarkSelectTheMatchingMaterialScheme() {

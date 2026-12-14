@@ -20,11 +20,37 @@ UiseTheme(darkTheme = false) {
 
 | Token | What it holds |
 |---|---|
-| `UiseColors` | All Material 3 colour roles, plus `success`/`warning` (with containers), the `avatarPalette` and `onAvatar`. `isLight` selects the light or dark Material scheme. |
+| `UiseColors` | All Material 3 colour roles, plus `success`/`warning` (with containers), the `avatarPalette` and `onAvatar`, and the colours of chat bubbles (below). `isLight` selects the light or dark Material scheme. |
 | `UiseTypography` | A `fontFamily` and the Material 3 type scale built on it. `message` and `caption` are the styles for chat text and time stamps. |
 | `UiseShapes` | Five corner radii (`extraSmall` 4 dp … `extraLarge` 28 dp). |
 | `UiseSpacing` | A 4 dp grid: `xxs` 2, `xs` 4, `sm` 8, `md` 12, `lg` 16, `xl` 24, `xxl` 32, `xxxl` 48 dp. |
 | `UiseMotion` | Durations (100 / 250 / 400 ms), the Material easing curves and ready-made specs `short()`, `medium()`, `enter()`, `exit()`. They collapse to zero duration when the user turned system animations off. |
+
+## Chat bubble colours
+
+Every one has a default that follows `isLight`, so a brand sets only what it wants to change.
+
+| Token | Use | Light | Dark |
+|---|---|---|---|
+| `chatBackground` | behind the messages | `#CBDCE6` | `#1B1D21` |
+| `bubbleIncoming` | received bubble | `#FFFFFF` | `#2D323B` |
+| `bubbleOutgoing` | own bubble | `#DDF1FF` | `#2F4E69` |
+| `bubbleSelected` | selected bubble | `#AEE2FF` | `#1B3A72` |
+| `onBubble` | text | `#131416` | `#E9EAEC` |
+| `onBubbleVariant` | reply text, file information, captions of a state | `#41464F` | `#C6CAD2` |
+| `bubbleTimeIncoming` | time and status row, received | `#5A5F6E` | `#A8AFBB` |
+| `bubbleTimeOutgoing` | time and status row, own | `#41607C` | `#B4D3EC` |
+| `bubbleAccent` | reply bar and title, forward header, own reaction | `#2B648F` | `#8CC0EC` |
+| `bubbleTint` | reply block, forward comment, reaction chip of a received bubble | black 5 % | white 8 % |
+| `bubbleTintOutgoing` | the same blocks of an own bubble, and of a selected one | white 55 % | black 20 % |
+| `statusRead` | read ticks | `#1565C0` | `#8FC4FF` |
+| `link` | links | `#0F5CBA` | `#A9CDF7` |
+| `mention` | mentions | `#7A3FBF` | `#E0C8FB` |
+| `chatPill` | day separator, unread line, info lines | white 85 % | white 10 % |
+| `senderPalette` | the names of senders in group chats (8) | | |
+
+Every text colour reaches 4.5:1, and the read ticks 3:1, on each surface it can be on: the bubbles at rest and selected,
+a tinted block inside them and, for the names of senders, the chat background (`UiseColorsContrastTest`).
 
 ## Branding an app
 
@@ -63,7 +89,7 @@ Rules that keep a brand usable:
 ## Dynamic colour (Android 12+)
 
 `UiseTheme(dynamicColor = true)` takes the Material roles from the wallpaper. The semantic roles
-(`success`, `warning`) and the avatar palette still come from `colors`. A white-label app that must keep its brand
+(`success`, `warning`), the avatar palette and the bubble colours still come from `colors`. A white-label app that must keep its brand
 colours leaves this off.
 
 ## Font scale

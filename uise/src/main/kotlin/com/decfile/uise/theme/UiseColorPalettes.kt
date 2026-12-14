@@ -36,6 +36,88 @@ internal val UiseAvatarPalette: List<Color> =
         Color(0xFF9B3E88),
     )
 
+/** The default colours of chat message bubbles of one theme. */
+internal class UiseBubbleDefaults(
+    val chatBackground: Color,
+    val bubbleIncoming: Color,
+    val bubbleOutgoing: Color,
+    val bubbleSelected: Color,
+    val onBubble: Color,
+    val onBubbleVariant: Color,
+    val bubbleTimeIncoming: Color,
+    val bubbleTimeOutgoing: Color,
+    val bubbleAccent: Color,
+    val bubbleTint: Color,
+    val bubbleTintOutgoing: Color,
+    val statusRead: Color,
+    val link: Color,
+    val mention: Color,
+    val chatPill: Color,
+    val senderPalette: List<Color>,
+)
+
+private val LightBubbles =
+    UiseBubbleDefaults(
+        chatBackground = Color(0xFFCBDCE6),
+        bubbleIncoming = Color(0xFFFFFFFF),
+        bubbleOutgoing = Color(0xFFDDF1FF),
+        bubbleSelected = Color(0xFFAEE2FF),
+        onBubble = Color(0xFF131416),
+        onBubbleVariant = Color(0xFF41464F),
+        bubbleTimeIncoming = Color(0xFF5A5F6E),
+        bubbleTimeOutgoing = Color(0xFF41607C),
+        bubbleAccent = Color(0xFF2B648F),
+        bubbleTint = Color(0x0D000000),
+        bubbleTintOutgoing = Color(0x8CFFFFFF),
+        statusRead = Color(0xFF1565C0),
+        link = Color(0xFF0F5CBA),
+        mention = Color(0xFF7A3FBF),
+        chatPill = Color(0xD9FFFFFF),
+        senderPalette =
+            listOf(
+                Color(0xFFAA362D),
+                Color(0xFF924C10),
+                Color(0xFF2B6C1F),
+                Color(0xFF7F3DBA),
+                Color(0xFF17677D),
+                Color(0xFF2D5FA2),
+                Color(0xFFA1376B),
+                Color(0xFF7D5813),
+            ),
+    )
+
+private val DarkBubbles =
+    UiseBubbleDefaults(
+        chatBackground = Color(0xFF1B1D21),
+        bubbleIncoming = Color(0xFF2D323B),
+        bubbleOutgoing = Color(0xFF2F4E69),
+        bubbleSelected = Color(0xFF1B3A72),
+        onBubble = Color(0xFFE9EAEC),
+        onBubbleVariant = Color(0xFFC6CAD2),
+        bubbleTimeIncoming = Color(0xFFA8AFBB),
+        bubbleTimeOutgoing = Color(0xFFB4D3EC),
+        bubbleAccent = Color(0xFF8CC0EC),
+        bubbleTint = Color(0x14FFFFFF),
+        bubbleTintOutgoing = Color(0x33000000),
+        statusRead = Color(0xFF8FC4FF),
+        link = Color(0xFFA9CDF7),
+        mention = Color(0xFFE0C8FB),
+        chatPill = Color(0x1AFFFFFF),
+        senderPalette =
+            listOf(
+                Color(0xFFFF8E86),
+                Color(0xFFFFA357),
+                Color(0xFF8CDB6F),
+                Color(0xFFC9A2F5),
+                Color(0xFF6FCCE8),
+                Color(0xFF82B1FF),
+                Color(0xFFF28CC0),
+                Color(0xFFE3BE5C),
+            ),
+    )
+
+internal fun bubbleDefaults(isLight: Boolean): UiseBubbleDefaults = if (isLight) LightBubbles else DarkBubbles
+
 /** Default light colour tokens. */
 fun lightUiseColors(): UiseColors =
     UiseColors(

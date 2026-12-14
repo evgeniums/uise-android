@@ -27,7 +27,8 @@ import androidx.compose.ui.graphics.Color
  *
  * The first part mirrors the Material 3 colour roles, so that any `MaterialTheme` component picks them up.
  * The second part holds the roles Material does not have but a messenger needs: semantic colours
- * (success, warning) and the palette for generated avatars.
+ * (success, warning), the palette for generated avatars and the colours of chat message bubbles.
+ * The bubble colours have defaults that follow [isLight], so a brand sets only the ones it wants to change.
  *
  * A brand is a value of this class: start from [lightUiseColors] / [darkUiseColors] and `copy(...)`
  * what differs, or build it from scratch.
@@ -80,9 +81,42 @@ data class UiseColors(
     val onAvatar: Color,
     /** Selects between the light and the dark Material colour scheme. */
     val isLight: Boolean,
+    /** Background behind the messages of a chat. */
+    val chatBackground: Color = bubbleDefaults(isLight).chatBackground,
+    /** Background of a received message bubble. */
+    val bubbleIncoming: Color = bubbleDefaults(isLight).bubbleIncoming,
+    /** Background of an own message bubble. */
+    val bubbleOutgoing: Color = bubbleDefaults(isLight).bubbleOutgoing,
+    /** Background of a selected message bubble. */
+    val bubbleSelected: Color = bubbleDefaults(isLight).bubbleSelected,
+    /** Text in a bubble. */
+    val onBubble: Color = bubbleDefaults(isLight).onBubble,
+    /** Secondary text in a bubble: the text of a reply, file information, captions of a state. */
+    val onBubbleVariant: Color = bubbleDefaults(isLight).onBubbleVariant,
+    /** Time and status row of a received bubble. */
+    val bubbleTimeIncoming: Color = bubbleDefaults(isLight).bubbleTimeIncoming,
+    /** Time and status row of an own bubble. */
+    val bubbleTimeOutgoing: Color = bubbleDefaults(isLight).bubbleTimeOutgoing,
+    /** Reply bar and title, forward header, own reaction. */
+    val bubbleAccent: Color = bubbleDefaults(isLight).bubbleAccent,
+    /** Translucent tint of a block inside a received bubble: a reply, a forward comment, a reaction chip. */
+    val bubbleTint: Color = bubbleDefaults(isLight).bubbleTint,
+    /** The same tint inside an own bubble, and inside a selected one. */
+    val bubbleTintOutgoing: Color = bubbleDefaults(isLight).bubbleTintOutgoing,
+    /** The read ticks of an own message. */
+    val statusRead: Color = bubbleDefaults(isLight).statusRead,
+    /** Links in message text. */
+    val link: Color = bubbleDefaults(isLight).link,
+    /** Mentions in message text. */
+    val mention: Color = bubbleDefaults(isLight).mention,
+    /** Translucent background of the pills on the chat background: day, unread line, info lines. */
+    val chatPill: Color = bubbleDefaults(isLight).chatPill,
+    /** Colours for the names of senders in group chats, readable on [bubbleIncoming]. */
+    val senderPalette: List<Color> = bubbleDefaults(isLight).senderPalette,
 ) {
     init {
         require(avatarPalette.isNotEmpty()) { "avatarPalette must not be empty" }
+        require(senderPalette.isNotEmpty()) { "senderPalette must not be empty" }
     }
 }
 
@@ -164,7 +198,7 @@ fun UiseColors.toMaterial(): ColorScheme =
 
 /**
  * Replaces the Material roles of these tokens with the roles of [scheme] (used for dynamic colour);
- * the semantic roles and the avatar palette stay as they are.
+ * the semantic roles, the avatar palette and the bubble colours stay as they are.
  */
 fun UiseColors.withMaterialRoles(scheme: ColorScheme): UiseColors =
     copy(
