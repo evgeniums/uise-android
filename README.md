@@ -16,6 +16,7 @@ without forking components. See [docs/tokens.md](docs/tokens.md).
 | `:uise-markdown` | Message text in markdown or plain, with links and large emoji. A module of its own, for its parser libraries. |
 | `:uise-image` | The full-screen image viewer and the image cropper, the viewer on [Telephoto](https://github.com/saket/telephoto). A module of its own for the same reason. |
 | `:uise-emoji` | Emoji: a picker and a reaction bar. A module of its own, for the same reason. |
+| `:uise-attach` | Picking files with the system's pickers and camera, and checking them before they are sent. |
 | `:catalog` | A gallery app. Components are prototyped and reviewed here, with controls for light/dark, font scale, palette and dynamic colour. |
 | `build-logic/` | Gradle convention plugins (`uise.android.library`, `uise.android.application`, `uise.compose`, `uise.spotless`). |
 
@@ -24,6 +25,7 @@ without forking components. See [docs/tokens.md](docs/tokens.md).
 | Component | What it is |
 |---|---|
 | `UiseAlbum` | the images of a message as tiles, with "+N" when not all are shown; the tiles alone from `uiseAlbumLayout`; see [docs/album.md](docs/album.md) |
+| `UiseAttachFlow`, `UiseAttachSheet`, `UiseSendFilesScreen` (`:uise-attach`) | a sheet with the photo picker, document picker and camera, then the screen shown before sending: previews, rename, remove, edit, send options and a comment; see [docs/attach.md](docs/attach.md) |
 | `UiseAvatar` | initials or image, with a presence dot |
 | `UiseAvatarStack` | overlapping avatars with a count, as one button |
 | `UiseBadge` | a count; abbreviated from a thousand on ("1.2K", "3.4M"), also as the function `uiseCountText` |
