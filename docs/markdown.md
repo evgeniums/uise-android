@@ -23,6 +23,10 @@ UiseMarkdownText(message.text, onLinkClick = ::open, format = UiseTextFormat.Pla
 - Colours follow `LocalContentColor`, so the same text reads on the bubbles of both sides and in both themes. Links take
   the theme's `primary`.
 - A long press outside a link reaches the parent: put the message menu on the bubble.
+- A long press on a link does not reach the parent: Compose opens the link when the finger is lifted. To give links a
+  menu, pass `onLinkLongClick`: a long press on a link then calls it with the URL, with the vibration of a long press,
+  and the link does not open. A text drawn by the app itself, from `UiseInlineText.toAnnotatedString`, gets the same with
+  `Modifier.uiseLinkLongClick(layout, onLongClick)`, where `layout` returns the latest result of its `onTextLayout`.
 - A code block has a copy button. By default it copies to the clipboard; `onCopyCode` replaces that, to show a toast
   for example.
 - The direction of each paragraph follows its first letter, so Hebrew in an English app (or the other way round) is

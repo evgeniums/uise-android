@@ -39,6 +39,7 @@ import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.percentOffset
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performFirstLinkClick
 import androidx.compose.ui.test.performTouchInput
@@ -103,6 +104,55 @@ class UiseMarkdownTextTest {
         }
         composeRule.onNodeWithText("one https://example.org").performFirstLinkClick()
         composeRule.runOnIdle { assertEquals(listOf("https://example.org"), tapped) }
+    }
+
+    /** Holds a finger on the middle of [shownText], drawn from [markdown]; says what each callback got. */
+    @OptIn(ExperimentalFoundationApi::class)
+    private fun longPressOnLink(markdown: String, shownText: String, x: Float = 0.5f, y: Float = 0.5f): List<String> {
+        val calls = mutableListOf<String>()
+        show {
+            Box(Modifier.combinedClickable(onClick = { calls += "parent click" }, onLongClick = { calls += "parent" })) {
+                UiseMarkdownText(
+                    markdown,
+                    onLinkClick = { calls += "open $it" },
+                    onLinkLongClick = { calls += "long $it" },
+                )
+            }
+        }
+        composeRule.onNodeWithText(shownText, useUnmergedTree = true).performTouchInput { longClick(percentOffset(x, y)) }
+        composeRule.waitForIdle()
+        return calls
+    }
+
+    @Test
+    fun aLongPressOnALinkGivesItsUrlAndDoesNotOpenIt() {
+        val calls = longPressOnLink("see https://example.org/paragraph", "see https://example.org/paragraph")
+        assertEquals(listOf("long https://example.org/paragraph"), calls)
+    }
+
+    @Test
+    fun aLongPressOnALinkInAListGivesItsUrl() {
+        val calls = longPressOnLink("# Title\n- one https://example.org/list", "one https://example.org/list")
+        assertEquals(listOf("long https://example.org/list"), calls)
+    }
+
+    @Test
+    fun aLongPressOnALinkInATableGivesItsUrl() {
+        val table = "| Name | Link |\n|---|---|\n| x | https://example.net/cell |"
+        assertEquals(listOf("long https://example.net/cell"), longPressOnLink(table, "https://example.net/cell"))
+    }
+
+    @Test
+    fun aFingerJustAboveALinkHoldsTheLink() {
+        val text = "see https://example.org/paragraph"
+        assertEquals(listOf("long https://example.org/paragraph"), longPressOnLink(text, text, x = 0.7f, y = -0.2f))
+    }
+
+    @Test
+    fun aLongPressBesideALinkReachesTheParent() {
+        val text = "Some longer words first, then https://example.org"
+        val calls = longPressOnLink(text, text, x = 0.05f, y = 0.2f)
+        assertEquals(listOf("parent"), calls)
     }
 
     @OptIn(ExperimentalFoundationApi::class)
