@@ -17,4 +17,15 @@
     <item quantity="one">%d more image</item>
     <item quantity="other">%d more images</item>
   </plurals>
+  <!-- Calendar: the summary while no day of a range is picked yet -->
+  <string name="uise_calendar_select_days">Select days</string>
+  <string name="uise_calendar_previous_month">Previous month</string>
+  <string name="uise_calendar_next_month">Next month</string>
+  <!-- Spoken name of the button that closes the calendar -->
+  <string name="uise_calendar_close">Close</string>
+  <!-- What a tap on the month title does: it opens the list of months and years, or goes back to the days -->
+  <string name="uise_calendar_choose_month">Choose month</string>
+  <string name="uise_calendar_show_days">Show days</string>
+  <!-- Spoken for the current day. %1$s is its date in full -->
+  <string name="uise_calendar_today">Today, %1$s</string>
 </resources>
