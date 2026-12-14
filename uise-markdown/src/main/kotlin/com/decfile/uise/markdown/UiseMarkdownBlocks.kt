@@ -46,6 +46,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
@@ -64,7 +67,31 @@ internal class MarkdownScope(
     val style: UiseMarkdownStyle,
     val onLink: (String) -> Unit,
     val onCopy: (String) -> Unit,
+    val onLinkLongClick: ((String) -> Unit)? = null,
 )
+
+/** A text whose links take long presses when the caller asked for them. */
+@Composable
+private fun LinkText(text: AnnotatedString, scope: MarkdownScope, modifier: Modifier, style: TextStyle) {
+    val longClick = scope.onLinkLongClick
+    if (longClick == null) {
+        Text(text, modifier = modifier, style = style)
+        return
+    }
+    val layout = remember { LayoutHolder() }
+    Text(
+        text,
+        modifier = modifier.uiseLinkLongClick(layout::get, longClick),
+        style = style,
+        onTextLayout = { layout.result = it },
+    )
+}
+
+private class LayoutHolder {
+    var result: TextLayoutResult? = null
+
+    fun get() = result
+}
 
 /**
  * As wide as the content wants, at most the width given. Unlike `width(IntrinsicSize.Max)` it clamps before it
@@ -148,7 +175,7 @@ private fun InlineText(content: UiseInlineText, scope: MarkdownScope, modifier: 
                 lineHeight = if (base.lineHeight.isSpecified) base.lineHeight * scale else base.lineHeight,
             )
         }
-    Text(text, modifier = modifier, style = textStyle)
+    LinkText(text, scope, modifier, textStyle)
 }
 
 /** Code is always left to right. */
@@ -299,8 +326,9 @@ private fun TableBlock(table: UiseMarkdownBlock.Table, scope: MarkdownScope) {
                     cells.forEach { cell ->
                         val text = remember(cell, scope) { cell.toAnnotatedString(style, scope.onLink) }
                         val cellStyle = style.textStyle.copy(textDirection = TextDirection.Content)
-                        Text(
+                        LinkText(
                             text = text,
+                            scope = scope,
                             modifier = Modifier.padding(horizontal = spacing.sm, vertical = spacing.xs),
                             style = if (row == 0) cellStyle.copy(fontWeight = FontWeight.Bold) else cellStyle,
                         )

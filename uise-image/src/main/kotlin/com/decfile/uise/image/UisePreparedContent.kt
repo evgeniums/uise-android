@@ -88,7 +88,7 @@ private fun tiled(context: Context, content: UiseImageContent): UisePreparedCont
 private fun whole(context: Context, content: UiseImageContent, maxSide: Int): Painter =
     BitmapPainter(decodeBounded(context, content, maxSide).asImageBitmap())
 
-private fun open(context: Context, content: UiseImageContent): InputStream =
+internal fun open(context: Context, content: UiseImageContent): InputStream =
     when (content) {
         is UiseImageContent.Bytes -> ByteArrayInputStream(content.data)
         is UiseImageContent.File -> content.file.inputStream()
@@ -97,7 +97,7 @@ private fun open(context: Context, content: UiseImageContent): InputStream =
         is UiseImageContent.Bitmap -> error("A decoded bitmap has no stream")
     }
 
-private fun readHeader(context: Context, content: UiseImageContent): ByteArray =
+internal fun readHeader(context: Context, content: UiseImageContent): ByteArray =
     open(context, content).use { stream ->
         val header = ByteArray(UiseImageHeaderSize)
         var read = 0
@@ -131,7 +131,7 @@ private fun ImageDecoder.limitSize(info: ImageDecoder.ImageInfo, maxSide: Int) {
 }
 
 /** The whole picture, turned as its EXIF data says, with no side longer than [maxSide]. */
-private fun decodeBounded(context: Context, content: UiseImageContent, maxSide: Int): android.graphics.Bitmap {
+internal fun decodeBounded(context: Context, content: UiseImageContent, maxSide: Int): android.graphics.Bitmap {
     if (Build.VERSION.SDK_INT >= 28) {
         return ImageDecoder.decodeBitmap(imageDecoderSource(context, content)) { decoder, info, _ ->
             decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
