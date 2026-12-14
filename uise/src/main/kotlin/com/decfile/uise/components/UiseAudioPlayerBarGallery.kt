@@ -28,11 +28,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewFontScale
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.decfile.uise.theme.UiseTheme
-import kotlin.math.abs
-import kotlin.math.cos
-import kotlin.math.sin
-
-internal val SampleWaveform = List(100) { (20 + 235 * abs(sin(it * 0.35) * cos(it * 0.115))).toInt() }
 
 /** [UiseAudioPlayerBar] under a header, playing a recording and a file, in each of its states. */
 @Composable

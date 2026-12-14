@@ -30,6 +30,9 @@
   <string name="uise_calendar_today">Today, %1$s</string>
   <!-- Spoken name of the waveform of a recording, which shows and sets how far it has played -->
   <string name="uise_waveform">Waveform</string>
+  <!-- Spoken names of the two handles on the waveform that cut a recording -->
+  <string name="uise_waveform_crop_start">Start of the recording</string>
+  <string name="uise_waveform_crop_end">End of the recording</string>
   <!-- Audio player: spoken names of the button before the title -->
   <string name="uise_audio_player_play">Play</string>
   <string name="uise_audio_player_pause">Pause</string>

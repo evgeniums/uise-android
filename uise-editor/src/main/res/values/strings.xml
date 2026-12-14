@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Closes the formatting toolbar -->
+  <string name="uise_editor_close">Close</string>
+  <!-- Opens the menu of the three ways of editing a message -->
+  <string name="uise_editor_mode">Editing mode</string>
+  <!-- The text is edited as it will look -->
+  <string name="uise_editor_mode_formatted">Formatted text</string>
+  <!-- The markdown source of the text is edited, with its * and # marks -->
+  <string name="uise_editor_mode_markdown">Markdown source</string>
+  <!-- The text has no formatting -->
+  <string name="uise_editor_mode_plain">Plain text</string>
+  <string name="uise_editor_undo">Undo</string>
+  <string name="uise_editor_redo">Redo</string>
+  <string name="uise_editor_bold">Bold</string>
+  <string name="uise_editor_italic">Italic</string>
+  <string name="uise_editor_underline">Underline</string>
+  <string name="uise_editor_strikethrough">Strikethrough</string>
+  <!-- Text in a fixed-width font inside a line, for a name in a program for example -->
+  <string name="uise_editor_inline_code">Inline code</string>
+  <!-- Opens the menu of heading sizes -->
+  <string name="uise_editor_heading">Heading</string>
+  <string name="uise_editor_heading_1">Heading 1</string>
+  <string name="uise_editor_heading_2">Heading 2</string>
+  <string name="uise_editor_heading_3">Heading 3</string>
+  <!-- A line that is not a heading -->
+  <string name="uise_editor_normal_text">Normal text</string>
+  <string name="uise_editor_bullet_list">Bulleted list</string>
+  <string name="uise_editor_numbered_list">Numbered list</string>
+  <string name="uise_editor_indent_increase">Increase indent</string>
+  <string name="uise_editor_indent_decrease">Decrease indent</string>
+  <string name="uise_editor_quote">Quote</string>
+  <!-- A block of program text in a fixed-width font -->
+  <string name="uise_editor_code_block">Code block</string>
+  <!-- Put in a new code block, selected, so that typing replaces it -->
+  <string name="uise_editor_code_placeholder">code here</string>
+  <string name="uise_editor_divider">Horizontal rule</string>
+  <string name="uise_editor_link">Insert link</string>
+  <string name="uise_editor_remove_link">Remove link</string>
+  <!-- Opens the list of people to mention -->
+  <string name="uise_editor_mention">Mention someone</string>
+  <string name="uise_editor_clear_formatting">Clear formatting</string>
+  <!-- Opens the buttons that do not fit on the toolbar -->
+  <string name="uise_editor_more">More formatting options</string>
+  <!-- The title of the dialog that adds a link -->
+  <string name="uise_editor_link_insert_title">Insert link</string>
+  <!-- The title of the dialog that changes a link -->
+  <string name="uise_editor_link_edit_title">Edit link</string>
+  <!-- The text that is shown for the link -->
+  <string name="uise_editor_link_text">Text</string>
+  <!-- The web address or other address the link opens -->
+  <string name="uise_editor_link_address">Address</string>
+  <string name="uise_editor_link_apply">Apply</string>
+  <string name="uise_editor_link_cancel">Cancel</string>
+</resources>

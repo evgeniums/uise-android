@@ -45,6 +45,8 @@ dependencies {
     implementation(project(":uise-image"))
     implementation(project(":uise-emoji"))
     implementation(project(":uise-attach"))
+    implementation(project(":uise-editor"))
+    implementation(project(":uise-voice"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     // The cropper screen writes a sample picture with an EXIF orientation.

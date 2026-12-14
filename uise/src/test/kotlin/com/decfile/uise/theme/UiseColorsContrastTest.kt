@@ -19,6 +19,7 @@ package com.decfile.uise.theme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
+import com.decfile.uise.components.waveformBarColors
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -112,6 +113,35 @@ class UiseColorsContrastTest {
 
         assertTrue("$label: ${failures.joinToString("; ")}", failures.isEmpty())
     }
+
+    /**
+     * The bars of a waveform that have not been played are a shape that must be seen (3:1), on the surface, on a card
+     * and on a message bubble, and must differ from the played ones.
+     */
+    private fun checkWaveform(label: String, c: UiseColors) {
+        val failures = mutableListOf<String>()
+        val places =
+            listOf(
+                Triple("surface", c.surface, c.primary),
+                Triple("a card", c.surfaceContainer, c.primary),
+                Triple("a received bubble", c.bubbleIncoming, c.bubbleAccent),
+                Triple("an own bubble", c.bubbleOutgoing, c.bubbleAccent),
+            )
+        places.forEach { (name, background, heard) ->
+            val unheard = waveformBarColors(heard, background).unheard
+            val seen = contrast(background, unheard)
+            if (seen < 3.0) failures += "unheard on $name: %.2f < 3".format(seen)
+            val apart = contrast(heard, unheard)
+            if (apart < 1.3) failures += "heard against unheard on $name: %.2f < 1.3".format(apart)
+        }
+        assertTrue("$label: ${failures.joinToString("; ")}", failures.isEmpty())
+    }
+
+    @Test
+    fun lightWaveformIsVisible() = checkWaveform("light", lightUiseColors())
+
+    @Test
+    fun darkWaveformIsVisible() = checkWaveform("dark", darkUiseColors())
 
     @Test
     fun lightPaletteIsReadable() = check("light", lightUiseColors())

@@ -105,7 +105,7 @@ A message is somebody else's input. The parser stays fast and never throws, what
 | Links | 128 in a message; the rest stays text |
 | Nesting the parser opens | 32 levels |
 | Nesting that is drawn | 8 levels of quotes and lists; deeper ones are drawn on the eighth |
-| Blocks | 500; a message with more is shown as unformatted text |
+| Blocks | 500 (`maxBlocks`); a message with more is shown as unformatted text |
 | Table | 1000 cells; a larger table is shown as unformatted text |
 
 Anything the parser fails on (it should not) is shown as unformatted text as well. The tests time 27 hostile inputs:
@@ -123,14 +123,17 @@ huge tables. The slowest takes about 50 ms on a laptop.
 
 ## The parser
 
-[commonmark-java](https://github.com/commonmark/commonmark-java) 0.33 (BSD 2-clause) with its tables, strikethrough
-and task list extensions parses the markdown. [autolink-java](https://github.com/robinst/autolink-java) 0.12 (MIT)
+[commonmark-java](https://github.com/commonmark/commonmark-java) 0.33 (BSD 2-clause) with its tables and strikethrough
+extensions parses the markdown. [autolink-java](https://github.com/robinst/autolink-java) 0.12 (MIT)
 finds links in text. Both are pure Java and run in JVM tests.
 
 - The desktop's parser (md4c) also follows CommonMark and GFM, so both clients read a message the same way.
 - Quadratic cases and stack overflows found in it were fixed in 0.30 and 0.31. Its nesting and table cells can be
   capped, and are capped lower here.
 - `_` and `*` stay apart in its tree, which gives the desktop's underline.
+- Task boxes are found by this module, as the task list extension finds them (its marker node is used), but only
+  where `[ ]` or `[x]` is written as it is. The extension reads the text after escapes, so `- \[x\] text` would get
+  a box too, where md4c shows the text.
 - An own parser would be less code but needs the years of hostile-input fixes the library has.
 
 The component turns the tree into a small model, `UiseMarkdownDocument`. It is plain data that can be compared and

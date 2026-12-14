@@ -24,7 +24,6 @@ import org.commonmark.ext.gfm.tables.TableCell
 import org.commonmark.ext.gfm.tables.TableRow
 import org.commonmark.ext.gfm.tables.TablesExtension
 import org.commonmark.ext.task.list.items.TaskListItemMarker
-import org.commonmark.ext.task.list.items.TaskListItemsExtension
 import org.commonmark.node.BlockQuote
 import org.commonmark.node.BulletList
 import org.commonmark.node.Code
@@ -45,6 +44,7 @@ import org.commonmark.node.SoftLineBreak
 import org.commonmark.node.StrongEmphasis
 import org.commonmark.node.Text
 import org.commonmark.node.ThematicBreak
+import org.commonmark.parser.IncludeSourceSpans
 import org.commonmark.parser.Parser
 
 /** The link schemes that are tappable unless [UiseMarkdownOptions.allowedLinkSchemes] says otherwise. */
@@ -67,6 +67,8 @@ data class UiseMarkdownOptions(
     val maxSourceChars: Int = 65_536,
     /** Links beyond this count stay plain text. */
     val maxLinks: Int = 128,
+    /** A markdown text with more blocks than this is shown unformatted, as it would be slow to lay out. */
+    val maxBlocks: Int = MAX_BLOCKS,
     /** A longer link found in a plain text is shortened in the middle for display. */
     val maxDisplayedUrlChars: Int = 64,
 )
@@ -74,7 +76,7 @@ data class UiseMarkdownOptions(
 /** Deeper quotes and lists are shown on the level of this one. */
 internal const val MAX_BLOCK_DEPTH = 8
 
-/** A markdown text with more blocks than this, or with a table too large for the parser, is shown unformatted. */
+/** The default of [UiseMarkdownOptions.maxBlocks]. A table too large for the parser is shown unformatted too. */
 internal const val MAX_BLOCKS = 500
 
 private const val MAX_PARSER_DEPTH = 32
@@ -85,7 +87,6 @@ private val parser: Parser by lazy {
         listOf(
             TablesExtension.builder().maxCells(MAX_TABLE_CELLS).build(),
             StrikethroughExtension.create(),
-            TaskListItemsExtension.create(),
         )
     Parser.builder()
         .extensions(extensions)
@@ -101,6 +102,8 @@ private val parser: Parser by lazy {
             ),
         )
         .maxOpenBlockParsers(MAX_PARSER_DEPTH)
+        // For the task boxes: see markTasks.
+        .includeSourceSpans(IncludeSourceSpans.BLOCKS)
         .build()
 }
 
@@ -143,19 +146,45 @@ private fun markdownDocument(text: String, options: UiseMarkdownOptions): UiseMa
     val blocks = mutableListOf<UiseMarkdownBlock>()
     walker.children(tree, blocks, depth = 0)
     // A text of link definitions only would vanish; one with too many blocks would be slow to lay out.
-    if (walker.blockCount > MAX_BLOCKS || (blocks.isEmpty() && source.isNotBlank())) return unformatted
+    if (walker.blockCount > options.maxBlocks || (blocks.isEmpty() && source.isNotBlank())) return unformatted
     return UiseMarkdownDocument(blocks, largeEmojiOf(blocks))
 }
 
 /** `null` if the parser gave up, as it does for a table with more than [MAX_TABLE_CELLS] cells. */
 private fun parseOrNull(source: String): Node? =
     try {
-        parser.parse(source)
+        parser.parse(source).also { markTasks(it, source) }
     } catch (_: RuntimeException) {
         null
     } catch (_: StackOverflowError) {
         null
     }
+
+/** The box of a task item, as GitHub writes it, and the text after it. */
+private val TaskBox = Regex("""^\[([xX\s])]\s+(.*)""")
+
+/**
+ * Marks the task items as commonmark's task list extension does, but only where the box is written as it is. The
+ * extension reads the text after escapes, so `- \[x\] text` would get a box too.
+ */
+private fun markTasks(node: Node, source: String) {
+    var child = node.firstChild
+    while (child != null) {
+        if (child is ListItem) markTask(child, source)
+        markTasks(child, source)
+        child = child.next
+    }
+}
+
+private fun markTask(item: ListItem, source: String) {
+    val paragraph = item.firstChild as? Paragraph ?: return
+    val text = paragraph.firstChild as? Text ?: return
+    val match = TaskBox.matchEntire(text.literal) ?: return
+    val start = paragraph.sourceSpans.firstOrNull()?.inputIndex ?: return
+    if (source.getOrNull(start) != '[') return
+    item.prependChild(TaskListItemMarker(match.groupValues[1].equals("x", ignoreCase = true)))
+    text.literal = match.groupValues[2]
+}
 
 private fun largeEmojiOf(blocks: List<UiseMarkdownBlock>): List<String> {
     val content = (blocks.singleOrNull() as? UiseMarkdownBlock.Paragraph)?.content ?: return emptyList()
@@ -185,7 +214,7 @@ private class Walker(private val options: UiseMarkdownOptions) {
     }
 
     private fun block(node: Node, into: MutableList<UiseMarkdownBlock>, depth: Int) {
-        if (blockCount > MAX_BLOCKS) return
+        if (blockCount > options.maxBlocks) return
         blockCount++
         when (node) {
             is Paragraph -> into.add(UiseMarkdownBlock.Paragraph(inline(node)))
