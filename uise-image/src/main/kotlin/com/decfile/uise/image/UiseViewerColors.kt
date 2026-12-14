@@ -26,4 +26,13 @@ internal object UiseViewerColors {
     val Backdrop = Color.Black
     val Content = Color.White
     val Scrim = Color.Black.copy(alpha = 0.55f)
+
+    /** The edge of the cropper's mask. */
+    val MaskOutline = Color.White.copy(alpha = 0.7f)
+
+    /** The ground of a button that lies on the picture. */
+    val Control = Color.White.copy(alpha = 0.12f)
+
+    /** A button on the picture that cannot be used now. */
+    val DisabledContent = Color.White.copy(alpha = 0.38f)
 }
