@@ -38,6 +38,7 @@ android {
 dependencies {
     implementation(project(":uise"))
     implementation(project(":uise-qr"))
+    implementation(project(":uise-emoji"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
 }

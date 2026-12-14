@@ -35,4 +35,5 @@ rootProject.name = "uise-android"
 
 include(":uise")
 include(":uise-qr")
+include(":uise-emoji")
 include(":catalog")

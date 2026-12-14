@@ -16,6 +16,7 @@ zxingCpp = "3.2.2"
 qrcodegen = "1.8.0"
 camera = "1.7.0"
 lifecycle = "2.11.1"
+emoji2 = "1.7.0"
 
 [libraries]
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activityCompose" }
@@ -45,6 +46,7 @@ androidx-camera-camera2 = { module = "androidx.camera:camera-camera2", version.r
 androidx-camera-lifecycle = { module = "androidx.camera:camera-lifecycle", version.ref = "camera" }
 androidx-camera-view = { module = "androidx.camera:camera-view", version.ref = "camera" }
 androidx-lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
+androidx-emoji2 = { module = "androidx.emoji2:emoji2", version.ref = "emoji2" }
 
 # Used only by build-logic (compile-time access to the plugin APIs).
 android-gradlePlugin = { module = "com.android.tools.build:gradle", version.ref = "agp" }

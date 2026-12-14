@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="uise_emoji_search">Search emoji</string>
+    <string name="uise_emoji_none">No matching emoji</string>
+    <string name="uise_emoji_recent">Recently used</string>
+    <string name="uise_emoji_common">Most common</string>
+    <string name="uise_emoji_smileys">Smileys &amp; Emotion</string>
+    <string name="uise_emoji_people">People &amp; Body</string>
+    <string name="uise_emoji_animals">Animals &amp; Nature</string>
+    <string name="uise_emoji_food">Food &amp; Drink</string>
+    <string name="uise_emoji_travel">Travel &amp; Places</string>
+    <string name="uise_emoji_activities">Activities</string>
+    <string name="uise_emoji_objects">Objects</string>
+    <string name="uise_emoji_symbols">Symbols</string>
+    <string name="uise_emoji_flags">Flags</string>
+    <string name="uise_emoji_more_reactions">More reactions</string>
+    <string name="uise_emoji_skin_tone">Skin tone</string>
+    <!-- The name of an emoji and the name of one of its skin tones. -->
+    <string name="uise_emoji_with_tone">%1$s, %2$s</string>
+    <string name="uise_emoji_tone_light">light skin tone</string>
+    <string name="uise_emoji_tone_medium_light">medium-light skin tone</string>
+    <string name="uise_emoji_tone_medium">medium skin tone</string>
+    <string name="uise_emoji_tone_medium_dark">medium-dark skin tone</string>
+    <string name="uise_emoji_tone_dark">dark skin tone</string>
+</resources>

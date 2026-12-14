@@ -13,6 +13,7 @@ without forking components. See [docs/tokens.md](docs/tokens.md).
 |---|---|
 | `:uise` | The library: `UiseTheme`, the tokens, the icons and the components (see below). |
 | `:uise-qr` | QR codes: drawing and reading them. A module of its own, so that an app without QR codes takes none of its dependencies. |
+| `:uise-emoji` | Emoji: a picker and a reaction bar. A module of its own, for the same reason. |
 | `:catalog` | A gallery app. Components are prototyped and reviewed here, with controls for light/dark, font scale, palette and dynamic colour. |
 | `build-logic/` | Gradle convention plugins (`uise.android.library`, `uise.android.application`, `uise.compose`, `uise.spotless`). |
 
@@ -25,11 +26,13 @@ without forking components. See [docs/tokens.md](docs/tokens.md).
 | `UiseAvatarStack` | overlapping avatars with a count, as one button |
 | `UiseBadge` | a count; abbreviated from a thousand on ("1.2K", "3.4M"), also as the function `uiseCountText` |
 | `UiseCallBar` | the bar of a running call, under or behind the status bar |
+| `UiseEmojiPanel`, `UiseEmojiPickerSheet` (`:uise-emoji`) | emoji by category and search, with recently used ones and skin tones; see [docs/emoji.md](docs/emoji.md) |
 | `UiseIcon` | a one-colour icon |
 | `UiseLetterIndex` | a column of letters to jump through a sorted list |
 | `UiseListRow`, `UiseSectionHeader` | rows of a list and the headers between them |
 | `UiseNoticeCard` | a notice with an action and a dismissal |
 | `UiseSearchField` | a pill-shaped search field |
+| `UiseReactionBar` (`:uise-emoji`) | a row of reactions with a button for more |
 | `UiseQrCode` (`:uise-qr`) | a string or bytes as a QR code, black on white in every theme |
 | `UiseQrScanner` (`:uise-qr`) | the camera with a viewfinder, torch and permission handling, or a code read from an image; see [docs/qrcode.md](docs/qrcode.md) |
 

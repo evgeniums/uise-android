@@ -63,6 +63,7 @@ private enum class CatalogEntry(val title: String, val summary: String) {
     AvatarStack("Avatar stack", "Overlapping avatars with a count"),
     Badge("Badge", "A count in four colours"),
     CallBar("Call bar", "The bar of a running call"),
+    Emoji("Emoji picker", "A panel in a sheet and a bar of reactions"),
     Icons("Icons", "Tabler icons as vector drawables"),
     LetterIndex("Letter index", "Jumping through a sorted list"),
     ListRow("List row", "Rows and section headers"),
@@ -125,6 +126,7 @@ fun CatalogApp() {
                             CatalogEntry.AvatarStack -> AvatarStackScreen()
                             CatalogEntry.Badge -> BadgeScreen()
                             CatalogEntry.CallBar -> CallBarScreen()
+                            CatalogEntry.Emoji -> EmojiPickerScreen()
                             CatalogEntry.Icons -> IconsScreen()
                             CatalogEntry.LetterIndex -> LetterIndexScreen()
                             CatalogEntry.ListRow -> ListRowScreen()
