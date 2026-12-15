@@ -86,6 +86,7 @@ val uiseIconEntries: List<UiseIconEntry> =
         UiseIconEntry("copy", false, R.drawable.uise_ic_copy),
         UiseIconEntry("arrow-forward-up", false, R.drawable.uise_ic_arrow_forward_up),
         UiseIconEntry("volume-2", false, R.drawable.uise_ic_volume_2),
+        UiseIconEntry("volume", false, R.drawable.uise_ic_volume),
         UiseIconEntry("bluetooth", false, R.drawable.uise_ic_bluetooth),
         UiseIconEntry("headphones", false, R.drawable.uise_ic_headphones),
         UiseIconEntry("device-mobile", false, R.drawable.uise_ic_device_mobile),

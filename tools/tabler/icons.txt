@@ -65,6 +65,7 @@ outline logout
 outline copy
 outline arrow-forward-up mirror
 outline volume-2
+outline volume
 outline bluetooth
 outline headphones
 outline device-mobile
