@@ -26,6 +26,7 @@ import androidx.compose.foundation.content.contentReceiver
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.contextmenu.builder.item
 import androidx.compose.foundation.text.contextmenu.modifier.appendTextContextMenuComponents
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -146,6 +147,7 @@ fun UiseRichTextField(
     onAttachmentsPasted: (List<Uri>) -> Unit = {},
     style: UiseMarkdownStyle = UiseMarkdownDefaults.style(),
     lineLimits: TextFieldLineLimits = TextFieldLineLimits.MultiLine(),
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
 ) {
     val contentColor = LocalContentColor.current
     val context = LocalContext.current
@@ -210,6 +212,7 @@ fun UiseRichTextField(
         outputTransformation = output,
         textStyle = textStyle,
         lineLimits = lineLimits,
+        keyboardOptions = keyboardOptions,
         cursorBrush = SolidColor(UiseTheme.colors.primary),
         scrollState = scroll,
         onTextLayout = { result -> layout = result() },

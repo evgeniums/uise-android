@@ -34,6 +34,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.annotation.DrawableRes
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,6 +44,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -66,10 +68,25 @@ sealed interface UiseAttachMessage {
 }
 
 /**
+ * One more action the app puts in the attach sheet, next to the sources of items: a tile with an icon and a name, under the
+ * sources. The sheet does not close itself when it is tapped; [onClick] does what it has to, including that.
+ *
+ * @param selected the action is on (a toggle): shown as such, and told to a screen reader.
+ */
+@Immutable
+data class UiseAttachExtra(
+    val label: String,
+    @DrawableRes val icon: Int,
+    val onClick: () -> Unit,
+    val selected: Boolean = false,
+)
+
+/**
  * A bottom sheet that asks where the items are to come from.
  *
  * @param onDismiss the sheet was swiped away, or a tap outside it or the back button closed it
  * @param showCamera false when no camera can be offered
+ * @param extras more actions under the sources
  * @param onOpenSettings opens the app's settings; offered with a camera permission that is permanently denied
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -81,6 +98,7 @@ fun UiseAttachSheet(
     modifier: Modifier = Modifier,
     message: UiseAttachMessage? = null,
     onOpenSettings: (() -> Unit)? = null,
+    extras: List<UiseAttachExtra> = emptyList(),
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -88,7 +106,7 @@ fun UiseAttachSheet(
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = UiseTheme.colors.surfaceContainerLow,
     ) {
-        UiseAttachSheetContent(onPick, showCamera, message, onOpenSettings)
+        UiseAttachSheetContent(onPick, showCamera, message, onOpenSettings, extras)
     }
 }
 
@@ -98,6 +116,7 @@ internal fun UiseAttachSheetContent(
     showCamera: Boolean,
     message: UiseAttachMessage?,
     onOpenSettings: (() -> Unit)?,
+    extras: List<UiseAttachExtra> = emptyList(),
 ) {
     val spacing = UiseTheme.spacing
     Column(
@@ -110,12 +129,20 @@ internal fun UiseAttachSheetContent(
     ) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(spacing.sm)) {
             val tile = Modifier.weight(1f)
-            Tile(R.string.uise_attach_photos, UiseR.drawable.uise_ic_photo, tile) { onPick(UiseAttachSource.Photos) }
-            Tile(R.string.uise_attach_file, UiseR.drawable.uise_ic_file, tile) { onPick(UiseAttachSource.File) }
+            Tile(stringResource(R.string.uise_attach_photos), UiseR.drawable.uise_ic_photo, tile) { onPick(UiseAttachSource.Photos) }
+            Tile(stringResource(R.string.uise_attach_file), UiseR.drawable.uise_ic_file, tile) { onPick(UiseAttachSource.File) }
             if (showCamera) {
-                Tile(R.string.uise_attach_camera, UiseR.drawable.uise_ic_camera, tile) {
+                Tile(stringResource(R.string.uise_attach_camera), UiseR.drawable.uise_ic_camera, tile) {
                     onPick(UiseAttachSource.Camera)
                 }
+            }
+        }
+        if (extras.isNotEmpty()) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(spacing.sm)) {
+                val tile = Modifier.weight(1f)
+                for (extra in extras) Tile(extra.label, extra.icon, tile, extra.selected, extra.onClick)
+                // The tiles of the sources have three in a row: the extras keep the same width.
+                repeat((3 - extras.size).coerceAtLeast(0)) { Box(tile) }
             }
         }
         if (message != null) {
@@ -128,25 +155,26 @@ internal fun UiseAttachSheetContent(
 }
 
 @Composable
-private fun Tile(label: Int, icon: Int, modifier: Modifier, onClick: () -> Unit) {
+private fun Tile(label: String, icon: Int, modifier: Modifier, selected: Boolean = false, onClick: () -> Unit) {
     val colors = UiseTheme.colors
     Column(
         modifier =
             modifier
                 .clip(UiseTheme.shapes.mediumShape)
                 .clickable(role = Role.Button, onClick = onClick)
+                .semantics { this.selected = selected }
                 .padding(vertical = UiseTheme.spacing.sm),
         verticalArrangement = Arrangement.spacedBy(UiseTheme.spacing.xs),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(
-            modifier = Modifier.size(CircleSize).background(colors.secondaryContainer, CircleShape),
+            modifier = Modifier.size(CircleSize).background(if (selected) colors.primaryContainer else colors.secondaryContainer, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
-            UiseIcon(icon, contentDescription = null, tint = colors.onSecondaryContainer)
+            UiseIcon(icon, contentDescription = null, tint = if (selected) colors.onPrimaryContainer else colors.onSecondaryContainer)
         }
         Text(
-            text = stringResource(label),
+            text = label,
             style = UiseTheme.typography.material.labelLarge,
             textAlign = TextAlign.Center,
             maxLines = 2,
