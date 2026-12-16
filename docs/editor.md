@@ -39,6 +39,9 @@ undo history. To edit a sent message, `load(markdown, mode)`.
 The state is saved across configuration changes: the text, its formatting, the mode and the selection. The undo
 history is not.
 
+`UiseRichTextField` takes `keyboardOptions` (default: the platform's), so an app asks for sentence capitals and auto-correct:
+`KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, autoCorrectEnabled = true, keyboardType = KeyboardType.Text)`.
+
 ## Modes
 
 `UiseEditingMode` is the desktop's three modes; the toolbar's first menu switches them, and an app stores the mode with

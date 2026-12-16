@@ -28,7 +28,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.testTag
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -249,5 +252,18 @@ class UiseRichTextFieldTest {
         state.switchMode(UiseEditingMode.Plain)
         state.textFieldState.edit { selection = TextRange(0, 3) }
         assertEquals(emptyList<String>(), items().map { it.label })
+    }
+
+    @Test
+    fun `the keyboard options reach the field, and the default asks for nothing special`() {
+        val state = UiseRichTextEditorState()
+        var options by mutableStateOf(KeyboardOptions.Default)
+        composeRule.setContent {
+            UiseTheme { UiseRichTextField(state, Modifier.fillMaxWidth().testTag(FIELD), keyboardOptions = options) }
+        }
+        assertEquals(ImeAction.Default, field.fetchSemanticsNode().config[SemanticsProperties.ImeAction])
+        options = KeyboardOptions(imeAction = ImeAction.Send)
+        composeRule.waitForIdle()
+        assertEquals(ImeAction.Send, field.fetchSemanticsNode().config[SemanticsProperties.ImeAction])
     }
 }

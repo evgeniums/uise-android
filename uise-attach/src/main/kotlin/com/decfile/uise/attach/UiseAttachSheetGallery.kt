@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewFontScale
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import com.decfile.uise.R as UiseR
 import com.decfile.uise.theme.UiseTheme
 
 /** What the attach sheet shows, without the sheet around it: with a camera, without one, and with messages. */
@@ -37,19 +38,20 @@ internal fun UiseAttachSheetGallery() {
             Sheet(showCamera = false)
             Sheet(showCamera = true, message = UiseAttachMessage.TooMany(maxItems = 10, rejected = 12))
             Sheet(showCamera = true, message = UiseAttachMessage.CameraDenied(permanently = true))
+            Sheet(showCamera = true, extras = listOf(UiseAttachExtra("Text formatting", UiseR.drawable.uise_ic_letter_case, {}, selected = true)))
         }
     }
 }
 
 @Composable
-private fun Sheet(showCamera: Boolean, message: UiseAttachMessage? = null) {
+private fun Sheet(showCamera: Boolean, message: UiseAttachMessage? = null, extras: List<UiseAttachExtra> = emptyList()) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = UiseTheme.colors.surfaceContainerLow,
         shape = UiseTheme.shapes.extraLargeShape,
     ) {
         Column(Modifier.padding(top = UiseTheme.spacing.md)) {
-            UiseAttachSheetContent(onPick = {}, showCamera = showCamera, message = message, onOpenSettings = {})
+            UiseAttachSheetContent(onPick = {}, showCamera = showCamera, message = message, onOpenSettings = {}, extras = extras)
         }
     }
 }
