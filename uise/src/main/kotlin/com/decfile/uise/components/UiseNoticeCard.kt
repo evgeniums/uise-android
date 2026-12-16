@@ -34,7 +34,8 @@ import androidx.compose.ui.text.font.FontWeight
 import com.decfile.uise.theme.UiseTheme
 
 /**
- * A card that asks for something to be done: an [icon], a [title], an optional [body], and two actions.
+ * A card that asks for something to be done: an [icon], a [title], an optional [body], and two actions. It is the amber of a
+ * warning, as the notice badge ([UiseBadgeColor.Notice]) that counts it.
  * The texts wrap and are never cut, because a notice has to be read whole.
  */
 @Composable
@@ -51,12 +52,12 @@ fun UiseNoticeCard(
     val spacing = UiseTheme.spacing
     val colors = UiseTheme.colors
     val type = UiseTheme.typography.material
-    val buttonColors = ButtonDefaults.textButtonColors(contentColor = colors.onTertiaryContainer)
+    val buttonColors = ButtonDefaults.textButtonColors(contentColor = colors.onWarningContainer)
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = UiseTheme.shapes.mediumShape,
-        color = colors.tertiaryContainer,
-        contentColor = colors.onTertiaryContainer,
+        color = colors.warningContainer,
+        contentColor = colors.onWarningContainer,
     ) {
         Column(modifier = Modifier.padding(start = spacing.lg, top = spacing.md, end = spacing.sm)) {
             Row(horizontalArrangement = Arrangement.spacedBy(spacing.md), verticalAlignment = Alignment.Top) {

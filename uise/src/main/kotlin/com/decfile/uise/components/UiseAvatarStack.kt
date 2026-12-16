@@ -64,7 +64,7 @@ fun UiseAvatarStack(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     avatarSize: Dp = UiseAvatarStackDefaults.AvatarSize,
-    badgeColor: UiseBadgeColor = UiseBadgeColor.Attention,
+    badgeColor: UiseBadgeColor = UiseBadgeColor.Primary,
 ) {
     val ring = UiseTheme.spacing.xxs
     Box(

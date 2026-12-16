@@ -40,14 +40,20 @@ enum class UiseBadgeColor {
     /** Something new to look at. */
     Primary,
 
-    /** Counted, but quiet (a muted source). */
+    /** Counted, but quiet (a muted source): the grey of the outline, lighter than a count that is new. */
     Muted,
 
-    /** Needs attention. */
+    /** Needs attention: an error. */
     Attention,
+
+    /** A notice to act on (the amber of a warning), not a count of messages. */
+    Notice,
 
     /** A second kind of count next to a primary one. */
     Tertiary,
+
+    /** A mention: the colour of mentions in the text of a message, which beats [Muted] so that a mention in a muted source shows. */
+    Mention,
 }
 
 /** Defaults of [UiseBadge]. */
@@ -110,8 +116,11 @@ private fun UiseBadgeColor.colors(): Pair<Color, Color> {
     val colors = UiseTheme.colors
     return when (this) {
         UiseBadgeColor.Primary -> colors.primary to colors.onPrimary
-        UiseBadgeColor.Muted -> colors.onSurfaceVariant to colors.surface
+        UiseBadgeColor.Muted -> colors.outline to colors.surface
         UiseBadgeColor.Attention -> colors.error to colors.onError
+        UiseBadgeColor.Notice -> colors.warning to colors.onWarning
         UiseBadgeColor.Tertiary -> colors.tertiary to colors.onTertiary
+        // The text of the light theme's mention is white on it, the dark theme's mention is a light purple with dark text.
+        UiseBadgeColor.Mention -> colors.mention to if (colors.isLight) Color.White else Color(0xFF2B1650)
     }
 }
