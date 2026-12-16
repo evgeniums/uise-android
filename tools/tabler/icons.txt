@@ -18,6 +18,7 @@ outline bookmarks
 outline archive
 outline folder
 outline folder-plus
+outline message-plus
 outline bell
 outline bell-off
 outline devices-2

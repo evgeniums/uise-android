@@ -39,6 +39,7 @@ val uiseIconEntries: List<UiseIconEntry> =
         UiseIconEntry("archive", false, R.drawable.uise_ic_archive),
         UiseIconEntry("folder", false, R.drawable.uise_ic_folder),
         UiseIconEntry("folder-plus", false, R.drawable.uise_ic_folder_plus),
+        UiseIconEntry("message-plus", false, R.drawable.uise_ic_message_plus),
         UiseIconEntry("bell", false, R.drawable.uise_ic_bell),
         UiseIconEntry("bell-off", false, R.drawable.uise_ic_bell_off),
         UiseIconEntry("devices-2", false, R.drawable.uise_ic_devices_2),
