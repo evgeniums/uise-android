@@ -273,7 +273,7 @@ private fun CommentBar(state: UiseSendFilesState, onAddMore: (() -> Unit)?, onSe
                     enabled = state.remaining > 0,
                     colors = IconButtonDefaults.iconButtonColors(contentColor = colors.onSurfaceVariant),
                 ) {
-                    UiseIcon(UiseR.drawable.uise_ic_folder_plus, contentDescription = stringResource(R.string.uise_attach_add))
+                    UiseIcon(UiseR.drawable.uise_ic_message_plus, contentDescription = stringResource(R.string.uise_attach_add))
                 }
             }
             BasicTextField(
