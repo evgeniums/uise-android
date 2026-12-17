@@ -58,6 +58,7 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -114,6 +115,8 @@ private class Section(
  * @param state the recently used emoji and the chosen skin tones; [onPick] does not have to update it.
  * @param set which emoji are offered.
  * @param catalog null while it is being read.
+ * @param onSearchFocus true while the search field has the focus, and so the keyboard is up for it: a panel that stands where the keyboard
+ *   would be makes room for both.
  */
 @Composable
 fun UiseEmojiPanel(
@@ -122,8 +125,9 @@ fun UiseEmojiPanel(
     modifier: Modifier = Modifier,
     set: UiseEmojiSet = UiseEmojiSet.All,
     catalog: UiseEmojiCatalog? = rememberUiseEmojiCatalog(),
+    onSearchFocus: (Boolean) -> Unit = {},
 ) {
-    UiseEmojiPanelContent(state, onPick, modifier, set, catalog, initialQuery = "")
+    UiseEmojiPanelContent(state, onPick, modifier, set, catalog, initialQuery = "", onSearchFocus = onSearchFocus)
 }
 
 /** [UiseEmojiPanel] that can start with a search, for previews. */
@@ -135,6 +139,7 @@ internal fun UiseEmojiPanelContent(
     set: UiseEmojiSet,
     catalog: UiseEmojiCatalog?,
     initialQuery: String,
+    onSearchFocus: (Boolean) -> Unit = {},
 ) {
     var query by rememberSaveable { mutableStateOf(initialQuery) }
     val spacing = UiseTheme.spacing
@@ -150,7 +155,7 @@ internal fun UiseEmojiPanelContent(
             }
         }
     // A tap that no emoji, tab or button takes: on a header, a gap or an empty result.
-    Column(modifier = modifier.pointerInput(focus) { detectTapGestures { focus.clearFocus() } }) {
+    Column(modifier = modifier.onFocusChanged { onSearchFocus(it.hasFocus) }.pointerInput(focus) { detectTapGestures { focus.clearFocus() } }) {
         UiseSearchField(
             value = query,
             onValueChange = { query = it },

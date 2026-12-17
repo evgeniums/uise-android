@@ -30,3 +30,14 @@ fun uiseQuickReactions(
     catalog: UiseEmojiCatalog,
     max: Int = UISE_EMOJI_MAX_RECENT,
 ): List<UiseEmoji> = uiseLeading(recentIconIds.mapNotNull(catalog::byIconId), catalog.defaultReactions, max)
+
+/**
+ * The emoji of a reaction bar from the recently used reactions that a picker of [UiseEmojiSet.Reactions] keeps in [state] (the same state the picker
+ * of the app shows, so that a reaction picked in either place leads the other), then the basic ones.
+ */
+fun uiseQuickReactions(
+    state: UiseEmojiPickerState,
+    catalog: UiseEmojiCatalog,
+    max: Int = UISE_EMOJI_MAX_RECENT,
+): List<UiseEmoji> =
+    uiseLeading(state.recent.mapNotNull { catalog.find(it, UiseEmojiSet.Reactions) }, catalog.defaultReactions, max)

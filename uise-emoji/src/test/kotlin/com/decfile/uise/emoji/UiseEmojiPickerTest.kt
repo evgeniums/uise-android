@@ -204,6 +204,25 @@ class UiseEmojiPickerTest {
     }
 
     @Test
+    fun thePanelTellsWhenItsSearchFieldHasTheFocus() {
+        val focus = mutableListOf<Boolean>()
+        composeRule.setContent {
+            UiseTheme { UiseEmojiPanel(state = UiseEmojiPickerState(), onPick = {}, catalog = catalog, onSearchFocus = { focus += it }) }
+        }
+        composeRule.waitForIdle()
+        assertEquals(listOf(false), focus.distinct())
+
+        searchField().performClick()
+        composeRule.waitForIdle()
+        searchField().assertIsFocused()
+        assertEquals(true, focus.last())
+
+        grid().performTouchInput { swipeUp() }
+        composeRule.waitForIdle()
+        assertEquals(false, focus.last())
+    }
+
+    @Test
     fun aDragOfTheGridClosesTheKeyboard() {
         show()
         search("hea")

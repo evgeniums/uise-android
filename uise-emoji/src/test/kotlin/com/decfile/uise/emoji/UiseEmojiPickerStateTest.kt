@@ -97,4 +97,15 @@ class UiseEmojiPickerStateTest {
         assertEquals(BASIC_IDS, uiseQuickReactions(emptyList(), catalog).map { it.iconId })
         assertEquals(listOf("rocket", "thumbsup"), uiseQuickReactions(listOf("rocket"), catalog, 2).map { it.iconId })
     }
+
+    @Test
+    fun theReactionBarCanFollowThePickerStateAndMovesAPickedReactionToTheFront() {
+        val state = UiseEmojiPickerState()
+        assertEquals(BASIC_IDS, uiseQuickReactions(state, catalog).map { it.iconId })
+
+        state.pick(catalog.byIconId("rocket")!!)
+        state.pick(catalog.byIconId("pray")!!)
+
+        assertEquals(listOf("pray", "rocket", "thumbsup", "heart", "joy", "open-mouth", "cry"), uiseQuickReactions(state, catalog).map { it.iconId })
+    }
 }

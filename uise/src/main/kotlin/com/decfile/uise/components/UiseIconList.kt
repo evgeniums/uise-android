@@ -172,4 +172,6 @@ val uiseIconEntries: List<UiseIconEntry> =
         UiseIconEntry("letter-case", false, R.drawable.uise_ic_letter_case),
         UiseIconEntry("player-record", false, R.drawable.uise_ic_player_record),
         UiseIconEntry("ear", false, R.drawable.uise_ic_ear),
+        UiseIconEntry("calendar-month", false, R.drawable.uise_ic_calendar_month),
+        UiseIconEntry("select", false, R.drawable.uise_ic_select),
     )
