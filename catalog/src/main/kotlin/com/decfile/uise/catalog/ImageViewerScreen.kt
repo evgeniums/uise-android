@@ -395,10 +395,10 @@ private fun androidx.compose.foundation.layout.RowScope.Thumbnail(
 private fun sampleActions(context: Context): List<UiseViewerAction> {
     fun say(what: String): (UiseViewerItem) -> Unit = { Toast.makeText(context, "$what ${it.key}", Toast.LENGTH_SHORT).show() }
     return listOf(
-        UiseViewerAction(UiseR.drawable.uise_ic_share_3, "Share", say("Share")),
-        UiseViewerAction(UiseR.drawable.uise_ic_cloud_download, "Save", say("Save")),
-        UiseViewerAction(UiseR.drawable.uise_ic_arrow_forward_up, "Forward", say("Forward")),
-        UiseViewerAction(UiseR.drawable.uise_ic_messages, "Go to message", say("Go to message")),
-        UiseViewerAction(UiseR.drawable.uise_ic_trash, "Delete", say("Delete")),
+        UiseViewerAction(UiseR.drawable.uise_ic_share_3, "Share", onClick = say("Share")),
+        UiseViewerAction(UiseR.drawable.uise_ic_cloud_download, "Save", onClick = say("Save")),
+        UiseViewerAction(UiseR.drawable.uise_ic_arrow_forward_up, "Forward", onClick = say("Forward")),
+        UiseViewerAction(UiseR.drawable.uise_ic_messages, "Go to message", onClick = say("Go to message")),
+        UiseViewerAction(UiseR.drawable.uise_ic_trash, "Delete", onClick = say("Delete")),
     )
 }

@@ -24,11 +24,16 @@ import androidx.compose.runtime.Immutable
  *
  * [icon] is a one-colour drawable, such as `R.drawable.uise_ic_share_3`; [label] names the action for the
  * menu and for accessibility.
+ *
+ * The first actions get a button of their own in the bottom bar and the rest go into the menu of the top bar. [inBar] false keeps
+ * an action out of the bottom bar whatever its place in the list, for one that must not sit where a stray tap is likely (next to
+ * the system Back button) and has an effect that is hard to undo.
  */
 @Immutable
 class UiseViewerAction(
     @param:DrawableRes val icon: Int,
     val label: String,
+    val inBar: Boolean = true,
     val onClick: (UiseViewerItem) -> Unit,
 )
 

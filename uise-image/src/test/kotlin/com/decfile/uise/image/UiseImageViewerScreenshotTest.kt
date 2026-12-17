@@ -21,3 +21,5 @@ import com.decfile.uise.components.GalleryScreenshotTest
 class UiseImageViewerScreenshotTest : GalleryScreenshotTest("imageviewer", { UiseImageViewerGallery() })
 
 class UiseImageViewerMoreScreenshotTest : GalleryScreenshotTest("imageviewer_more", { UiseImageViewerMoreGallery() })
+
+class UiseImageViewerKeptOutScreenshotTest : GalleryScreenshotTest("imageviewer_keptout", { UiseImageViewerKeptOutGallery() })

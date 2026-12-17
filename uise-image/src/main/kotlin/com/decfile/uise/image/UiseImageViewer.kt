@@ -389,7 +389,7 @@ fun UiseImageViewer(
                     null
                 }
             val all = currentItem?.let(actions).orEmpty()
-            UiseViewerTopBar(currentItem, counter, all.drop(UiseViewerBarActions), onClose = close)
+            UiseViewerTopBar(currentItem, counter, uiseMenuActions(all), onClose = close)
         }
         AnimatedVisibility(
             visible = state.controlsVisible && settledControls,
@@ -400,7 +400,7 @@ fun UiseImageViewer(
             val range = uiseStripRange(items, currentIndex, stripScope)
             UiseViewerBottomBar(
                 item = currentItem,
-                barActions = currentItem?.let(actions).orEmpty().take(UiseViewerBarActions),
+                barActions = uiseBarActions(currentItem?.let(actions).orEmpty()),
                 animated = currentItem != null && animatedKeys[currentItem.key] == true,
                 playing = state.playing,
                 onPlayPause = { state.playing = !state.playing },

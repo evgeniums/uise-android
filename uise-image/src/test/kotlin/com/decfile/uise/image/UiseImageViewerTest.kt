@@ -343,6 +343,38 @@ class UiseImageViewerTest {
     }
 
     @Test
+    fun anActionThatIsNotInTheBarGoesIntoTheMenuAndLeavesItsPlaceToTheNext() {
+        val clicked = mutableListOf<String>()
+        // Save is second, yet not in the bar: the bar takes the next three, and Save heads the menu with what is left.
+        val spec = listOf("Share" to true, "Save" to false, "Forward" to true, "Go to message" to true, "Delete" to true)
+        show(List(2) { item(it) }, start = 0, actions = { _ ->
+            spec.map { (label, inBar) -> UiseViewerAction(UiseR.drawable.uise_ic_x, label, inBar) { clicked += label } }
+        })
+
+        compose.onNodeWithContentDescription("Share").assertExists()
+        compose.onNodeWithContentDescription("Forward").assertExists()
+        compose.onNodeWithContentDescription("Go to message").assertExists()
+        compose.onNodeWithContentDescription("Save").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Delete").assertDoesNotExist()
+
+        compose.onNodeWithContentDescription("More").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("Save").performClick()
+        compose.waitForIdle()
+
+        assertEquals(listOf("Save"), clicked)
+    }
+
+    @Test
+    fun theBarAndTheMenuSplitByTheFlagAndKeepTheOrder() {
+        fun action(label: String, inBar: Boolean) = UiseViewerAction(UiseR.drawable.uise_ic_x, label, inBar) {}
+        val all = listOf(action("a", true), action("b", false), action("c", true), action("d", true), action("e", true), action("f", false))
+
+        assertEquals(listOf("a", "c", "d"), uiseBarActions(all).map { it.label })
+        assertEquals(listOf("b", "e", "f"), uiseMenuActions(all).map { it.label })
+    }
+
+    @Test
     fun theStripShowsTheAlbumAndATapSelects() {
         val groups = listOf("a", "a", "b", "b", "b", null)
         show(groups.mapIndexed { i, group -> item(i, group) }, start = 3)
