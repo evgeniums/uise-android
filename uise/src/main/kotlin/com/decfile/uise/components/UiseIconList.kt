@@ -174,4 +174,6 @@ val uiseIconEntries: List<UiseIconEntry> =
         UiseIconEntry("ear", false, R.drawable.uise_ic_ear),
         UiseIconEntry("calendar-month", false, R.drawable.uise_ic_calendar_month),
         UiseIconEntry("select", false, R.drawable.uise_ic_select),
+        UiseIconEntry("grip-vertical", false, R.drawable.uise_ic_grip_vertical),
+        UiseIconEntry("pinned-off", false, R.drawable.uise_ic_pinned_off),
     )

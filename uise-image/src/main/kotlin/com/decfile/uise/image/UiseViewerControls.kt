@@ -59,6 +59,13 @@ import com.decfile.uise.theme.UiseTheme
 /** How many actions get a button of their own in the bottom bar; the others go into the menu. */
 internal const val UiseViewerBarActions = 3
 
+/** The actions of the bottom bar: the first [UiseViewerBarActions] of those that are not [UiseViewerAction.inBar] false. */
+internal fun uiseBarActions(all: List<UiseViewerAction>): List<UiseViewerAction> =
+    all.filter { it.inBar }.take(UiseViewerBarActions)
+
+/** The actions of the menu: every one the bottom bar does not show, in their order. */
+internal fun uiseMenuActions(all: List<UiseViewerAction>): List<UiseViewerAction> = all - uiseBarActions(all).toSet()
+
 /**
  * The room the bars leave to the system: where the system bars are even while they are hidden, so that the
  * bars of the viewer do not move when the system bars go and come back.

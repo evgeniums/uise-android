@@ -153,3 +153,5 @@ outline player-record
 outline ear
 outline calendar-month
 outline select
+outline grip-vertical
+outline pinned-off

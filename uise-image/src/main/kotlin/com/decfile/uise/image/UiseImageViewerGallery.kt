@@ -211,6 +211,41 @@ internal fun UiseImageViewerMoreGallery() {
     }
 }
 
+/**
+ * The bottom bar with an action kept out of it: on the left every action in the order given, on the right Save is not
+ * [UiseViewerAction.inBar], so the bar shows the next action and Save waits in the menu of the top bar.
+ */
+@Composable
+internal fun UiseImageViewerKeptOutGallery() {
+    val keptOut: (UiseViewerItem) -> List<UiseViewerAction> = {
+        listOf(
+            UiseViewerAction(UiseR.drawable.uise_ic_messages, "Go to message") {},
+            UiseViewerAction(UiseR.drawable.uise_ic_arrow_forward_up, "Forward") {},
+            UiseViewerAction(UiseR.drawable.uise_ic_cloud_download, "Save", inBar = false) {},
+            UiseViewerAction(UiseR.drawable.uise_ic_trash, "Delete") {},
+        )
+    }
+    val items = remember { galleryItems(2) }
+    Row {
+        UiseImageViewer(
+            items = items,
+            loader = readyLoader,
+            onDismiss = {},
+            modifier = Modifier.halfScreen(),
+            state = rememberUiseImageViewerState(0),
+            actions = galleryActions,
+        )
+        UiseImageViewer(
+            items = items,
+            loader = readyLoader,
+            onDismiss = {},
+            modifier = Modifier.halfScreen(),
+            state = rememberUiseImageViewerState(0),
+            actions = keptOut,
+        )
+    }
+}
+
 @PreviewLightDark
 @PreviewFontScale
 @Preview(locale = "ar")
@@ -225,4 +260,10 @@ private fun UiseImageViewerGalleryPreview() {
 @Composable
 private fun UiseImageViewerMoreGalleryPreview() {
     UiseTheme { UiseImageViewerMoreGallery() }
+}
+
+@PreviewLightDark
+@Composable
+private fun UiseImageViewerKeptOutGalleryPreview() {
+    UiseTheme { UiseImageViewerKeptOutGallery() }
 }
