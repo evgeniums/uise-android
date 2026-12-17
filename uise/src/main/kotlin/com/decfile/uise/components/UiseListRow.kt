@@ -48,6 +48,7 @@ object UiseListRowDefaults {
  * @param onClick and [onLongClick]: without either the row does not react to touches.
  * @param onLongClickLabel what the long press does, for screen readers.
  * @param titleColor overrides the colour of the title, for a row that is an action.
+ * @param subtitleColor overrides the colour of the subtitle, for a line that warns.
  */
 @Composable
 fun UiseListRow(
@@ -61,6 +62,7 @@ fun UiseListRow(
     onLongClickLabel: String? = null,
     enabled: Boolean = true,
     titleColor: Color = Color.Unspecified,
+    subtitleColor: Color = Color.Unspecified,
 ) {
     val spacing = UiseTheme.spacing
     val colors = UiseTheme.colors
@@ -106,7 +108,7 @@ fun UiseListRow(
                 Text(
                     text = subtitle,
                     style = type.bodySmall.directedByContent(),
-                    color = colors.onSurfaceVariant,
+                    color = subtitleColor.takeOrElse { colors.onSurfaceVariant },
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
