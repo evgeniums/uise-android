@@ -151,3 +151,5 @@ outline markdown
 outline letter-case
 outline player-record
 outline ear
+outline grip-vertical
+outline pinned-off
