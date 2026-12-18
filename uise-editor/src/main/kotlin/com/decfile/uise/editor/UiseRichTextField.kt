@@ -33,6 +33,7 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -56,6 +57,7 @@ import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextLayoutResult
@@ -102,7 +104,8 @@ internal fun richTextMenuItems(
 
 /**
  * Takes what is pasted or dropped into the editor: formatted text with its formatting, plain text as it is, and
- * files ([Uri]s without text) to [onAttachments]. Returns false when the editor refused the text, over its limit.
+ * files ([Uri]s without text) to [onAttachments]. The Markdown that a copy of the editor leaves in the clip is taken
+ * before its HTML, and that before its text. Returns false when the editor refused the text, over its limit.
  */
 internal fun pasteInto(
     state: UiseRichTextEditorState,
@@ -115,7 +118,14 @@ internal fun pasteInto(
     if (files.isNotEmpty()) onAttachments(files)
     val item = items.firstOrNull { it.text != null || it.htmlText != null } ?: return true
     val html = item.htmlText
-    return if (html != null && state.mode != UiseEditingMode.Plain) {
+    val markdown = clip.description.extras?.getString(UISE_MARKDOWN_EXTRA)
+    return if (markdown != null && state.mode != UiseEditingMode.Plain) {
+        if (state.mode == UiseEditingMode.Formatted) {
+            state.paste(uiseRichTextFromMarkdown(markdown, state.options.mentionScheme))
+        } else {
+            state.pastePlain(markdown)
+        }
+    } else if (html != null && state.mode != UiseEditingMode.Plain) {
         state.pasteHtml(html)
     } else {
         state.pastePlain(item.coerceToText(context)?.toString().orEmpty())
@@ -131,6 +141,8 @@ internal fun pasteInto(
  * - A paste keeps the formatting of HTML (from a browser, a word processor, a mail) and takes plain text as it is.
  *   Files go to [onAttachmentsPasted]. A paste over [UiseRichTextEditorOptions.maxLength] is refused whole and
  *   reported to [onInsertRejected].
+ * - A copy or a cut in the Formatted mode puts the formatting on the clipboard: the HTML and the text for other apps,
+ *   and the Markdown for a paste back into the editor, which loses nothing.
  *
  * @param placeholder shown while the text is empty.
  * @param onLinkRequest called by Link in the selection menu, as by the toolbar.
@@ -184,58 +196,67 @@ fun UiseRichTextField(
     // A move of the caret to another @ ends the dismissal of the last suggestions.
     LaunchedEffect(state) { snapshotFlow { state.selection }.collect { state.onSelectionChanged() } }
 
-    BasicTextField(
-        state = state.textFieldState,
-        modifier =
-            modifier
-                .onPreviewKeyEvent { event ->
-                    if (event.type != KeyEventType.KeyDown || !event.isCtrlPressed) return@onPreviewKeyEvent false
-                    when {
-                        event.key == Key.Z && event.isShiftPressed -> state.redo()
-                        event.key == Key.Z -> state.undo()
-                        event.key == Key.Y -> state.redo()
-                        else -> return@onPreviewKeyEvent false
-                    }
-                    true
-                }.contentReceiver(receiver)
-                .appendTextContextMenuComponents {
-                    val items = richTextMenuItems(state, { labels.getValue(it) }) { currentLinkRequest(it) }
-                    if (items.isNotEmpty()) separator()
-                    for (menuItem in items) {
-                        item(menuItem.key, menuItem.label) {
-                            menuItem.action()
-                            close()
+    // The field collapses the selection, or deletes the selected text, before it sets the clip of a copy or a cut.
+    // So the selection is kept with its formatting while it lasts, and the clipboard of the field puts it on the clip.
+    val capture = remember(state) { UiseSelectionCapture() }
+    LaunchedEffect(capture) { snapshotFlow { state.selectedRich() }.collect { capture.selected = it } }
+    val clipboard = LocalClipboard.current
+    val richClipboard = remember(clipboard, state, capture) { uiseRichClipboardFor(clipboard, state, capture) }
+
+    CompositionLocalProvider(LocalClipboard provides richClipboard) {
+        BasicTextField(
+            state = state.textFieldState,
+            modifier =
+                modifier
+                    .onPreviewKeyEvent { event ->
+                        if (event.type != KeyEventType.KeyDown || !event.isCtrlPressed) return@onPreviewKeyEvent false
+                        when {
+                            event.key == Key.Z && event.isShiftPressed -> state.redo()
+                            event.key == Key.Z -> state.undo()
+                            event.key == Key.Y -> state.redo()
+                            else -> return@onPreviewKeyEvent false
                         }
-                    }
-                },
-        inputTransformation = state.inputTransformation,
-        outputTransformation = output,
-        textStyle = textStyle,
-        lineLimits = lineLimits,
-        keyboardOptions = keyboardOptions,
-        cursorBrush = SolidColor(UiseTheme.colors.primary),
-        scrollState = scroll,
-        onTextLayout = { result -> layout = result() },
-        decorator = { innerTextField ->
-            // The text is laid out as wide as the field, so that a right-to-left line ends at its edge and the blocks
-            // drawn behind it line up with it.
-            Box(
-                propagateMinConstraints = true,
-                modifier =
-                Modifier
-                    .clipToBounds()
-                    .drawBehind {
-                        val result = layout ?: return@drawBehind
-                        translate(top = -scroll.value.toFloat()) { drawBlocks(state.richText, state.mode == UiseEditingMode.Formatted, result, style, textStyle) }
+                        true
+                    }.contentReceiver(receiver)
+                    .appendTextContextMenuComponents {
+                        val items = richTextMenuItems(state, { labels.getValue(it) }) { currentLinkRequest(it) }
+                        if (items.isNotEmpty()) separator()
+                        for (menuItem in items) {
+                            item(menuItem.key, menuItem.label) {
+                                menuItem.action()
+                                close()
+                            }
+                        }
                     },
-            ) {
-                if (placeholder != null && state.textFieldState.text.isEmpty()) {
-                    Text(placeholder, style = textStyle.merge(TextStyle(color = contentColor.copy(alpha = PLACEHOLDER_ALPHA))))
+            inputTransformation = state.inputTransformation,
+            outputTransformation = output,
+            textStyle = textStyle,
+            lineLimits = lineLimits,
+            keyboardOptions = keyboardOptions,
+            cursorBrush = SolidColor(UiseTheme.colors.primary),
+            scrollState = scroll,
+            onTextLayout = { result -> layout = result() },
+            decorator = { innerTextField ->
+                // The text is laid out as wide as the field, so that a right-to-left line ends at its edge and the blocks
+                // drawn behind it line up with it.
+                Box(
+                    propagateMinConstraints = true,
+                    modifier =
+                    Modifier
+                        .clipToBounds()
+                        .drawBehind {
+                            val result = layout ?: return@drawBehind
+                            translate(top = -scroll.value.toFloat()) { drawBlocks(state.richText, state.mode == UiseEditingMode.Formatted, result, style, textStyle) }
+                        },
+                ) {
+                    if (placeholder != null && state.textFieldState.text.isEmpty()) {
+                        Text(placeholder, style = textStyle.merge(TextStyle(color = contentColor.copy(alpha = PLACEHOLDER_ALPHA))))
+                    }
+                    innerTextField()
                 }
-                innerTextField()
-            }
-        },
-    )
+            },
+        )
+    }
 }
 
 private const val MARKER_ALPHA = 0.6f

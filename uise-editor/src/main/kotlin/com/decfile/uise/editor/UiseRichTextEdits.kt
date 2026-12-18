@@ -628,6 +628,34 @@ internal fun insertRich(rich: UiseRichText, selection: TextRange, pasted: UiseRi
     return UiseEdit(UiseRichText(inserted.text, spans, lines), TextRange(at + pasted.text.length))
 }
 
+/**
+ * The part of [rich] from [start] to [end] with its styles and the formats of its lines, as a copy puts it on the
+ * clipboard. A mention that the range cuts keeps its text and is no mention. The first line keeps its format even when
+ * the range starts in the middle of it: a paste takes the format of the first line only into an empty line.
+ */
+internal fun sliceRich(
+    rich: UiseRichText,
+    start: Int,
+    end: Int,
+): UiseRichText {
+    val from = start.coerceIn(0, rich.text.length)
+    val to = end.coerceIn(from, rich.text.length)
+    if (from == to) return UiseRichText()
+    val spans =
+        rich.spans.mapNotNull { span ->
+            val spanStart = maxOf(span.start, from)
+            val spanEnd = minOf(span.end, to)
+            val cut = spanStart != span.start || spanEnd != span.end
+            when {
+                spanStart >= spanEnd -> null
+                cut && span.style is UiseRichStyle.Mention -> null
+                else -> UiseRichSpan(span.style, spanStart - from, spanEnd - from)
+            }
+        }
+    val lines = rich.lines.subList(rich.lineIndex(from), rich.lineIndex(to) + 1)
+    return UiseRichText(rich.text.substring(from, to), spans, lines)
+}
+
 /** Whether [rich] holds formatting that was applied, as opposed to text: a style, a line format or a closed fence. */
 internal fun hasAppliedFormatting(rich: UiseRichText): Boolean =
     rich.spans.isNotEmpty() ||
