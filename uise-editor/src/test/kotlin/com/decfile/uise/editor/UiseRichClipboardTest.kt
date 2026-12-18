@@ -255,4 +255,50 @@ class UiseRichClipboardTest {
         assertTrue(pasteInto(state, clip, context) {})
         assertEquals("shown", state.plainText())
     }
+
+    @Test
+    fun `a formatted clip pastes as a link and is its title as plain text`() {
+        val clip = uiseFormattedClip("Trail club ", "[Trail club](app-mention:chat:42) ", "Trail club")
+        assertEquals("Trail club ", clip.getItemAt(0).text.toString())
+        val state = UiseRichTextEditorState(options = UiseRichTextEditorOptions(SCHEME))
+        assertTrue(pasteInto(state, clip, context) {})
+        assertEquals("Trail club ", state.richText.text)
+        assertEquals(listOf<UiseRichStyle>(UiseRichStyle.Mention("chat:42")), state.richText.spans.map { it.style })
+        // The space that goes on after the link is not part of it.
+        assertEquals("Trail club".length, state.richText.spans.single().end)
+        // A plain-text field gets the title.
+        state.switchMode(UiseEditingMode.Plain)
+        state.clear()
+        assertTrue(pasteInto(state, clip, context) {})
+        assertEquals("Trail club ", state.plainText())
+    }
+
+    @Test
+    fun `an anchor that came as plain text pastes as a link in the formatted mode`() {
+        val state = UiseRichTextEditorState(options = UiseRichTextEditorOptions(SCHEME))
+        val clip = ClipData.newPlainText("x", "[Trail club](app-mention:chat:42) [Maps](app-mention:chat:7)")
+        assertTrue(pasteInto(state, clip, context) {})
+        assertEquals(listOf<UiseRichStyle>(UiseRichStyle.Mention("chat:42"), UiseRichStyle.Mention("chat:7")), state.richText.spans.map { it.style })
+        // The Markdown mode keeps the source.
+        state.switchMode(UiseEditingMode.Markdown)
+        state.clear()
+        assertTrue(pasteInto(state, clip, context) {})
+        assertEquals("[Trail club](app-mention:chat:42) [Maps](app-mention:chat:7)", state.plainText())
+        // The Plain mode keeps it as text, too.
+        state.switchMode(UiseEditingMode.Plain)
+        state.clear()
+        assertTrue(pasteInto(state, clip, context) {})
+        assertEquals("[Trail club](app-mention:chat:42) [Maps](app-mention:chat:7)", state.plainText())
+    }
+
+    @Test
+    fun `text that only looks like a link stays plain`() {
+        val state = UiseRichTextEditorState(options = UiseRichTextEditorOptions(SCHEME))
+        for (text in listOf("[Site](https://example.com)", "see [Trail](app-mention:chat:42) here", "[Trail](other-mention:chat:42)", "[Trail](app-mention:chat:42) and more")) {
+            state.clear()
+            assertTrue(pasteInto(state, ClipData.newPlainText("x", text), context) {})
+            assertTrue("$text: no mention", state.richText.spans.none { it.style is UiseRichStyle.Mention })
+            assertEquals(text, state.richText.text)
+        }
+    }
 }
