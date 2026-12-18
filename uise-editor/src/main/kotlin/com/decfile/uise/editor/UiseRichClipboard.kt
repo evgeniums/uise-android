@@ -81,6 +81,21 @@ internal fun uiseRichClip(
     return clip
 }
 
+/**
+ * A clip of text that the editor pastes as [markdown] and any other app as [plain], or as [html] when it is given. It is for
+ * what an app copies that is not the editor's selection, such as a link to a chat: the editor makes a link of it, and
+ * a plain-text app gets the title.
+ */
+fun uiseFormattedClip(
+    plain: String,
+    markdown: String,
+    html: String? = null,
+): ClipData {
+    val clip = if (html != null) ClipData.newHtmlText("", plain, html) else ClipData.newPlainText("", plain)
+    clip.description.extras = PersistableBundle().apply { putString(UISE_MARKDOWN_EXTRA, markdown) }
+    return clip
+}
+
 /** The selection that a copy or a cut that goes on now takes. The field keeps it up to date; it is read by [UiseRichClipboard]. */
 internal class UiseSelectionCapture {
     var selected: UiseSelectedRich? = null

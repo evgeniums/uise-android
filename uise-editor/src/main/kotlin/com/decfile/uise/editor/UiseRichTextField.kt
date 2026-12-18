@@ -121,15 +121,44 @@ internal fun pasteInto(
     val markdown = clip.description.extras?.getString(UISE_MARKDOWN_EXTRA)
     return if (markdown != null && state.mode != UiseEditingMode.Plain) {
         if (state.mode == UiseEditingMode.Formatted) {
-            state.paste(uiseRichTextFromMarkdown(markdown, state.options.mentionScheme))
+            pasteMarkdown(state, markdown)
         } else {
             state.pastePlain(markdown)
         }
     } else if (html != null && state.mode != UiseEditingMode.Plain) {
         state.pasteHtml(html)
     } else {
-        state.pastePlain(item.coerceToText(context)?.toString().orEmpty())
+        val text = item.coerceToText(context)?.toString().orEmpty()
+        // An anchor of a mention that came as plain text (a link shared from another app, an older clip) is still a link.
+        if (state.mode == UiseEditingMode.Formatted && isOnlyMentionLinks(text, state.options.mentionScheme)) {
+            pasteMarkdown(state, text)
+        } else {
+            state.pastePlain(text)
+        }
     }
+}
+
+/**
+ * Pastes [markdown] as formatted text. The parser drops the spaces at its end, and a link to a chat is copied with one so that the text goes on
+ * after it: the space is put back, outside the link.
+ */
+private fun pasteMarkdown(
+    state: UiseRichTextEditorState,
+    markdown: String,
+): Boolean {
+    val pasted = state.paste(uiseRichTextFromMarkdown(markdown, state.options.mentionScheme))
+    if (pasted && markdown.isNotEmpty() && markdown.last() == ' ') state.pastePlain(" ")
+    return pasted
+}
+
+/** Whether [text] is nothing but one or more Markdown links to `scheme:target`, with spaces between them. */
+internal fun isOnlyMentionLinks(
+    text: String,
+    scheme: String?,
+): Boolean {
+    if (scheme == null) return false
+    val link = "\\[[^\\]\\n]*]\\(<?${Regex.escape(scheme)}:[^)>\\s]*>?\\)"
+    return Regex("\\s*$link(\\s*$link)*\\s*").matches(text)
 }
 
 /**
