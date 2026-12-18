@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="uise_viewer_image">Изображение</string>
+    <string name="uise_viewer_load_failed">Не удалось загрузить изображение</string>
+    <string name="uise_viewer_retry">Повторить</string>
+    <string name="uise_viewer_loading">Загрузка</string>
+    <string name="uise_viewer_counter">%1$d из %2$d</string>
+    <string name="uise_viewer_close">Закрыть</string>
+    <string name="uise_viewer_rotate">Повернуть</string>
+    <string name="uise_viewer_play">Воспроизвести</string>
+    <string name="uise_viewer_pause">Пауза</string>
+    <string name="uise_viewer_more">Ещё</string>
+    <string name="uise_viewer_strip">Изображения</string>
+    <string name="uise_cropper_title">Перемещение и масштаб</string>
+    <string name="uise_cropper_close">Закрыть</string>
+    <string name="uise_cropper_cancel">Отмена</string>
+    <string name="uise_cropper_done">Готово</string>
+    <string name="uise_cropper_rotate">Повернуть</string>
+    <string name="uise_cropper_reset">Сбросить</string>
+    <string name="uise_cropper_load_failed">Не удалось открыть это изображение</string>
+    <string name="uise_cropper_loading">Загрузка</string>
+    <string name="uise_cropper_picture">Изображение</string>
+    <string name="uise_cropper_zoom_in">Увеличить</string>
+    <string name="uise_cropper_zoom_out">Уменьшить</string>
+</resources>

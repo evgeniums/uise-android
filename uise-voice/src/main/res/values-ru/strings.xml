@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="uise_voice_record">Записать голосовое сообщение</string>
+    <string name="uise_voice_start">Начать запись</string>
+    <string name="uise_voice_hold_hint">Удерживайте для записи, отпустите для отправки</string>
+    <string name="uise_voice_send">Отправить голосовое сообщение</string>
+    <string name="uise_voice_send_text">Отправить</string>
+    <string name="uise_voice_slide_to_cancel">Сдвиньте для отмены</string>
+    <string name="uise_voice_delete">Удалить запись</string>
+    <string name="uise_voice_pause">Приостановить запись</string>
+    <string name="uise_voice_resume">Продолжить запись</string>
+    <string name="uise_voice_listen">Прослушать</string>
+    <string name="uise_voice_listen_pause">Приостановить воспроизведение</string>
+    <string name="uise_voice_comment">Добавьте комментарий</string>
+    <string name="uise_voice_of_length">" / %1$s"</string>
+    <string name="uise_voice_discard_title">Отбросить голосовое сообщение?</string>
+    <string name="uise_voice_discard">Отбросить</string>
+    <string name="uise_voice_keep">Оставить</string>
+    <string name="uise_voice_state_recording">Запись</string>
+    <string name="uise_voice_state_paused">Запись приостановлена</string>
+    <string name="uise_voice_state_listening">Воспроизведение записи</string>
+    <string name="uise_voice_state_stopped">Запись остановлена</string>
+    <plurals name="uise_voice_seconds">
+        <item quantity="one">%1$d секунда</item>
+        <item quantity="few">%1$d секунды</item>
+        <item quantity="many">%1$d секунд</item>
+        <item quantity="other">%1$d секунд</item>
+    </plurals>
+    <string name="uise_voice_position">%1$d из %2$s</string>
+</resources>

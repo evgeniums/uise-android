@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="uise_emoji_search">Поиск эмодзи</string>
+    <string name="uise_emoji_none">Ничего не найдено</string>
+    <string name="uise_emoji_recent">Недавние</string>
+    <string name="uise_emoji_common">Популярные</string>
+    <string name="uise_emoji_smileys">Смайлы и эмоции</string>
+    <string name="uise_emoji_people">Люди и части тела</string>
+    <string name="uise_emoji_animals">Животные и природа</string>
+    <string name="uise_emoji_food">Еда и напитки</string>
+    <string name="uise_emoji_travel">Путешествия и места</string>
+    <string name="uise_emoji_activities">Активности</string>
+    <string name="uise_emoji_objects">Объекты</string>
+    <string name="uise_emoji_symbols">Символы</string>
+    <string name="uise_emoji_flags">Флаги</string>
+    <string name="uise_emoji_more_reactions">Другие реакции</string>
+    <string name="uise_emoji_skin_tone">Оттенок кожи</string>
+    <string name="uise_emoji_with_tone">%1$s, %2$s</string>
+    <string name="uise_emoji_tone_light">светлый оттенок кожи</string>
+    <string name="uise_emoji_tone_medium_light">средне-светлый оттенок кожи</string>
+    <string name="uise_emoji_tone_medium">средний оттенок кожи</string>
+    <string name="uise_emoji_tone_medium_dark">средне-тёмный оттенок кожи</string>
+    <string name="uise_emoji_tone_dark">тёмный оттенок кожи</string>
+</resources>

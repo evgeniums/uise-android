@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="uise_attach_title_empty">Отправить файлы</string>
+    <string name="uise_attach_title_image">Отправить изображение</string>
+    <string name="uise_attach_title_file">Отправить как файл</string>
+    <plurals name="uise_attach_title_images">
+        <item quantity="one">Выбрано %d изображение</item>
+        <item quantity="few">Выбрано %d изображения</item>
+        <item quantity="many">Выбрано %d изображений</item>
+        <item quantity="other">Выбрано %d изображений</item>
+    </plurals>
+    <plurals name="uise_attach_title_files">
+        <item quantity="one">Выбран %d файл</item>
+        <item quantity="few">Выбрано %d файла</item>
+        <item quantity="many">Выбрано %d файлов</item>
+        <item quantity="other">Выбрано %d файлов</item>
+    </plurals>
+    <plurals name="uise_attach_limit">
+        <item quantity="one">За раз можно отправить не больше %d файла.</item>
+        <item quantity="few">За раз можно отправить не больше %d файлов.</item>
+        <item quantity="many">За раз можно отправить не больше %d файлов.</item>
+        <item quantity="other">За раз можно отправить не больше %d файлов.</item>
+    </plurals>
+    <plurals name="uise_attach_rejected">
+        <item quantity="one">Файл не добавлен.</item>
+        <item quantity="few">Ни один из %d файлов не добавлен.</item>
+        <item quantity="many">Ни один из %d файлов не добавлен.</item>
+        <item quantity="other">Ни один из %d файлов не добавлен.</item>
+    </plurals>
+    <string name="uise_attach_over_limit">%1$s %2$s</string>
+    <string name="uise_attach_cancel">Отмена</string>
+    <string name="uise_attach_send">Отправить</string>
+    <string name="uise_attach_add">Добавить файлы</string>
+    <string name="uise_attach_comment">Добавить комментарий…</string>
+    <string name="uise_attach_options_of">Параметры: %s</string>
+    <string name="uise_attach_edit">Изменить изображение</string>
+    <string name="uise_attach_rename">Переименовать файл</string>
+    <string name="uise_attach_rename_confirm">Переименовать</string>
+    <string name="uise_attach_remove">Убрать</string>
+    <string name="uise_attach_full_quality">Полное качество</string>
+    <string name="uise_attach_as_documents">Отправить как документы</string>
+    <string name="uise_attach_group">Группировать элементы</string>
+    <string name="uise_attach_remember">Запомнить выбор</string>
+    <string name="uise_attach_photos">Фото</string>
+    <string name="uise_attach_file">Файл</string>
+    <string name="uise_attach_camera">Камера</string>
+    <string name="uise_attach_camera_denied">Доступ к камере не разрешён.</string>
+    <string name="uise_attach_camera_off">Доступ к камере выключен. Разрешите его в настройках приложения.</string>
+    <string name="uise_attach_open_settings">Открыть настройки</string>
+    <string name="uise_attach_failed">Не удалось открыть.</string>
+    <plurals name="uise_attach_unreadable">
+        <item quantity="one">Не удалось прочитать %d файл.</item>
+        <item quantity="few">Не удалось прочитать %d файла.</item>
+        <item quantity="many">Не удалось прочитать %d файлов.</item>
+        <item quantity="other">Не удалось прочитать %d файлов.</item>
+    </plurals>
+</resources>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="uise_editor_close">Закрыть</string>
+    <string name="uise_editor_mode">Режим редактирования</string>
+    <string name="uise_editor_mode_formatted">Форматированный текст</string>
+    <string name="uise_editor_mode_markdown">Исходный Markdown</string>
+    <string name="uise_editor_mode_plain">Простой текст</string>
+    <string name="uise_editor_undo">Отменить</string>
+    <string name="uise_editor_redo">Повторить</string>
+    <string name="uise_editor_bold">Полужирный</string>
+    <string name="uise_editor_italic">Курсив</string>
+    <string name="uise_editor_underline">Подчёркнутый</string>
+    <string name="uise_editor_strikethrough">Зачёркнутый</string>
+    <string name="uise_editor_inline_code">Код в строке</string>
+    <string name="uise_editor_heading">Заголовок</string>
+    <string name="uise_editor_heading_1">Заголовок 1</string>
+    <string name="uise_editor_heading_2">Заголовок 2</string>
+    <string name="uise_editor_heading_3">Заголовок 3</string>
+    <string name="uise_editor_normal_text">Обычный текст</string>
+    <string name="uise_editor_bullet_list">Маркированный список</string>
+    <string name="uise_editor_numbered_list">Нумерованный список</string>
+    <string name="uise_editor_indent_increase">Увеличить отступ</string>
+    <string name="uise_editor_indent_decrease">Уменьшить отступ</string>
+    <string name="uise_editor_quote">Цитата</string>
+    <string name="uise_editor_code_block">Блок кода</string>
+    <string name="uise_editor_code_placeholder">код</string>
+    <string name="uise_editor_divider">Разделитель</string>
+    <string name="uise_editor_link">Вставить ссылку</string>
+    <string name="uise_editor_remove_link">Удалить ссылку</string>
+    <string name="uise_editor_mention">Упомянуть</string>
+    <string name="uise_editor_clear_formatting">Очистить форматирование</string>
+    <string name="uise_editor_more">Другие параметры форматирования</string>
+    <string name="uise_editor_link_insert_title">Вставить ссылку</string>
+    <string name="uise_editor_link_edit_title">Изменить ссылку</string>
+    <string name="uise_editor_link_text">Текст</string>
+    <string name="uise_editor_link_address">Адрес</string>
+    <string name="uise_editor_link_apply">Применить</string>
+    <string name="uise_editor_link_cancel">Отмена</string>
+</resources>
