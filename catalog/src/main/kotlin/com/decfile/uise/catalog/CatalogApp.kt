@@ -78,6 +78,7 @@ private enum class CatalogEntry(val title: String, val summary: String) {
     QrScanner("QR scanner", "Camera, torch, image and permission"),
     RichTextEditor("Rich-text editor", "A formatted text field and its toolbar"),
     SearchField("Search field", "Pill-shaped, with a clear button"),
+    TypingIndicator("Typing indicator", "Running dots before a line of text"),
     VoiceRecorder("Voice recorder", "Hold to record, slide to lock or cancel"),
     WaveformBar("Waveform bar", "Played and unplayed, seek and crop"),
 }
@@ -150,6 +151,7 @@ fun CatalogApp() {
                             CatalogEntry.QrScanner -> QrScannerScreen()
                             CatalogEntry.RichTextEditor -> RichTextEditorScreen()
                             CatalogEntry.SearchField -> SearchFieldScreen()
+                            CatalogEntry.TypingIndicator -> TypingIndicatorScreen()
                             CatalogEntry.VoiceRecorder -> VoiceRecorderScreen()
                             CatalogEntry.WaveformBar -> WaveformBarScreen()
                         }
