@@ -55,6 +55,7 @@ outline checks
 outline pin
 outline paperclip
 outline mood-smile
+outline keyboard
 outline send
 outline file
 outline file-import
