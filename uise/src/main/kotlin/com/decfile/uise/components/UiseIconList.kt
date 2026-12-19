@@ -76,6 +76,7 @@ val uiseIconEntries: List<UiseIconEntry> =
         UiseIconEntry("pin", false, R.drawable.uise_ic_pin),
         UiseIconEntry("paperclip", false, R.drawable.uise_ic_paperclip),
         UiseIconEntry("mood-smile", false, R.drawable.uise_ic_mood_smile),
+        UiseIconEntry("keyboard", false, R.drawable.uise_ic_keyboard),
         UiseIconEntry("send", false, R.drawable.uise_ic_send),
         UiseIconEntry("file", false, R.drawable.uise_ic_file),
         UiseIconEntry("file-import", false, R.drawable.uise_ic_file_import),
