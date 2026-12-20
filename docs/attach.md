@@ -36,6 +36,10 @@ UiseAttachFlow(
   included, so do not pass on a `file:` URI that another app gave.
 - A screen can also be built from the parts: `UiseSendFilesScreen` or `UiseSendFilesDialog` with
   `rememberUiseSendFilesState`, `UiseAttachSheet`, and `rememberUiseAttachPickers`.
+- `UiseAttachSheet` does not ride the keyboard: its `contentWindowInsets` defaults to
+  `UiseAttachSheetDefaults.windowInsets` (system bars and display cutout, top and bottom), where the M3 default also
+  holds the keyboard. A page that opens the sheet with the keyboard up should hold the keyboard's room itself; pass
+  `{ BottomSheetDefaults.modalWindowInsets }` to get the M3 behaviour back.
 
 ## What is shown
 

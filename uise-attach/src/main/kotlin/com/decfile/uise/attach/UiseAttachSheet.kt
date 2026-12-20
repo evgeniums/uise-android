@@ -22,9 +22,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -81,6 +87,18 @@ data class UiseAttachExtra(
     val selected: Boolean = false,
 )
 
+/** Defaults of [UiseAttachSheet]. */
+object UiseAttachSheetDefaults {
+    /**
+     * The insets the sheet's content keeps clear of: the system bars and the display cutout, top and bottom. This is what a modal
+     * bottom sheet uses by default **without the keyboard**: the sheet stays where it is when a keyboard goes up or down under it
+     * (a page that opens it with the keyboard up, and puts the keyboard away, does not see the sheet move with it).
+     */
+    val windowInsets: WindowInsets
+        @Composable
+        get() = WindowInsets.systemBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Top + WindowInsetsSides.Bottom)
+}
+
 /**
  * A bottom sheet that asks where the items are to come from.
  *
@@ -88,6 +106,8 @@ data class UiseAttachExtra(
  * @param showCamera false when no camera can be offered
  * @param extras more actions under the sources
  * @param onOpenSettings opens the app's settings; offered with a camera permission that is permanently denied
+ * @param contentWindowInsets the insets the content keeps clear of; by default the sheet does not ride the keyboard
+ *   ([UiseAttachSheetDefaults.windowInsets]). Pass `{ BottomSheetDefaults.modalWindowInsets }` for a sheet that does.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -99,12 +119,14 @@ fun UiseAttachSheet(
     message: UiseAttachMessage? = null,
     onOpenSettings: (() -> Unit)? = null,
     extras: List<UiseAttachExtra> = emptyList(),
+    contentWindowInsets: @Composable () -> WindowInsets = { UiseAttachSheetDefaults.windowInsets },
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         modifier = modifier,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = UiseTheme.colors.surfaceContainerLow,
+        contentWindowInsets = contentWindowInsets,
     ) {
         UiseAttachSheetContent(onPick, showCamera, message, onOpenSettings, extras)
     }
