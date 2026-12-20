@@ -69,7 +69,7 @@ data class UiseMarkdownOptions(
     val maxLinks: Int = 128,
     /** A markdown text with more blocks than this is shown unformatted, as it would be slow to lay out. */
     val maxBlocks: Int = MAX_BLOCKS,
-    /** A longer link found in a plain text is shortened in the middle for display. */
+    /** A longer link that was typed as it is, not written as `[title](url)`, is shortened in the middle for display. */
     val maxDisplayedUrlChars: Int = 64,
 )
 
@@ -278,7 +278,7 @@ private class Walker(private val options: UiseMarkdownOptions) {
     }
 
     private fun inline(node: Node): UiseInlineText {
-        val builder = InlineBuilder(options, links, elide = false)
+        val builder = InlineBuilder(options, links, elide = true)
         builder.children(node)
         return builder.build()
     }

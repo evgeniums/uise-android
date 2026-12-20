@@ -252,6 +252,25 @@ class UiseMarkdownParserTest {
     }
 
     @Test
+    fun aLongTypedUrlIsShownElidedAndStillLeadsToTheWholeOfIt() {
+        val url = "https://example.com/" + "x".repeat(100)
+        val content = inline("see $url now")
+        val (shown, target) = content.linked().single()
+        assertEquals(64, shown.length)
+        assertEquals(url.take(31), shown.take(31))
+        assertEquals('\u2026', shown[31])
+        assertEquals(url.takeLast(32), shown.takeLast(32))
+        assertEquals(url, target)
+        assertEquals("see $shown now", content.text)
+    }
+
+    @Test
+    fun aLinkWrittenWithATitleIsNotElided() {
+        val url = "https://example.com/" + "x".repeat(100)
+        assertEquals(listOf(url to url), inline("[$url]($url)").linked())
+    }
+
+    @Test
     fun typedUrlsAndAddressesAreLinks() {
         assertEquals(
             listOf("https://example.com" to "https://example.com", "www.example.org" to "https://www.example.org"),
@@ -379,8 +398,8 @@ class UiseMarkdownParserTest {
         assertTrue(shown.startsWith("https://example.com/") && shown.endsWith("end") && '\u2026' in shown)
         assertEquals(url, target)
         assertEquals("go $shown", content.text)
-        // A markdown text shows it whole.
-        assertEquals(url, inline(url).text)
+        // A markdown text shortens it the same way (a link written with a title is kept as written).
+        assertEquals(shown, inline(url).text)
     }
 
     @Test
