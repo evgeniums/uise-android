@@ -50,6 +50,19 @@ class UiseQrScannerStateTest {
     }
 
     @Test
+    fun aPieceOfSomethingBiggerLeavesTheCameraRunning() {
+        val state = UiseQrScannerState(active = true, paused = false)
+        assertTrue(state.takeCameraResult(pause = false))
+        assertTrue(state.takeCameraResult(pause = false))
+        assertFalse(state.paused)
+
+        // the whole then pauses it as an ordinary result does
+        assertTrue(state.takeCameraResult())
+        assertTrue(state.paused)
+        assertFalse(state.takeCameraResult(pause = false))
+    }
+
+    @Test
     fun anInactiveScannerTakesNoCameraResult() {
         val state = UiseQrScannerState(active = false, paused = false)
         assertFalse(state.takeCameraResult())

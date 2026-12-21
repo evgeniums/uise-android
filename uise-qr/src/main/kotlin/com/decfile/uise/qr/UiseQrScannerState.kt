@@ -41,10 +41,13 @@ class UiseQrScannerState internal constructor(active: Boolean, paused: Boolean) 
         paused = false
     }
 
-    /** Whether a code seen by the camera is to be delivered. If so, pauses, so that it is delivered once. */
-    internal fun takeCameraResult(): Boolean {
+    /**
+     * Whether a code seen by the camera is to be delivered. If so, pauses, so that it is delivered once, unless
+     * [pause] is false: a piece of something bigger (see [UiseQrScanner]'s `isPartial`) leaves the camera running.
+     */
+    internal fun takeCameraResult(pause: Boolean = true): Boolean {
         if (!active || paused) return false
-        paused = true
+        if (pause) paused = true
         return true
     }
 

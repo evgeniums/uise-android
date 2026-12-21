@@ -64,6 +64,10 @@ import kotlinx.coroutines.launch
  * @param onResult called on the main thread with the content of a code.
  * @param decoder reads the frames and the picked images.
  * @param imagePick whether to offer reading a code from an image.
+ * @param isPartial tells a code that is only a piece of something bigger (see [UiseQrParts]). Such a result is
+ *   delivered through [onResult] as any other, but the camera keeps running and nothing is frozen on the screen, so
+ *   that the next piece can be read. The same piece is delivered again while the camera sees it, so the receiver
+ *   must take repeats.
  */
 @Composable
 fun UiseQrScanner(
@@ -72,6 +76,7 @@ fun UiseQrScanner(
     state: UiseQrScannerState = rememberUiseQrScannerState(),
     decoder: UiseQrDecoder = UiseZxingCppQrDecoder,
     imagePick: Boolean = true,
+    isPartial: (UiseQrResult) -> Boolean = { false },
 ) {
     val context = LocalContext.current
     val activity = LocalActivity.current
@@ -80,6 +85,7 @@ fun UiseQrScanner(
     val scope = rememberCoroutineScope()
     val currentOnResult by rememberUpdatedState(onResult)
     val currentDecoder by rememberUpdatedState(decoder)
+    val currentIsPartial by rememberUpdatedState(isPartial)
 
     val hasCamera = remember { context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY) }
     var askedBefore by rememberSaveable { mutableStateOf(false) }
@@ -159,11 +165,15 @@ fun UiseQrScanner(
             analysisThread = analysisThread,
             decoder = { currentDecoder },
             onFound = { result, at ->
-                if (!readingImage && state.takeCameraResult()) {
-                    // What the camera saw stays on screen after it is switched off.
-                    still = previewView.bitmap
-                    found = at
-                    currentOnResult(result)
+                if (!readingImage) {
+                    if (currentIsPartial(result)) {
+                        if (state.takeCameraResult(pause = false)) currentOnResult(result)
+                    } else if (state.takeCameraResult()) {
+                        // What the camera saw stays on screen after it is switched off.
+                        still = previewView.bitmap
+                        found = at
+                        currentOnResult(result)
+                    }
                 }
             },
             onError = { cameraFailed = true },
