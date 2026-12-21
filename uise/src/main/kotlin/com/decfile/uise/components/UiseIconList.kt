@@ -123,6 +123,8 @@ val uiseIconEntries: List<UiseIconEntry> =
         UiseIconEntry("flag", false, R.drawable.uise_ic_flag),
         UiseIconEntry("eye", false, R.drawable.uise_ic_eye),
         UiseIconEntry("eye-off", false, R.drawable.uise_ic_eye_off),
+        UiseIconEntry("picture-in-picture", false, R.drawable.uise_ic_picture_in_picture),
+        UiseIconEntry("picture-in-picture-off", false, R.drawable.uise_ic_picture_in_picture_off),
         UiseIconEntry("fingerprint", false, R.drawable.uise_ic_fingerprint),
         UiseIconEntry("bookmark", false, R.drawable.uise_ic_bookmark),
         UiseIconEntry("arrow-back-up", false, R.drawable.uise_ic_arrow_back_up),

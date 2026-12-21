@@ -102,6 +102,8 @@ outline heart
 outline flag
 outline eye
 outline eye-off
+outline picture-in-picture
+outline picture-in-picture-off
 outline fingerprint
 outline bookmark
 outline arrow-back-up mirror
