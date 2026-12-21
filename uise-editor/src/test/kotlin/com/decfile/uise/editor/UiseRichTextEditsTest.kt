@@ -479,6 +479,35 @@ class UiseRichTextEditsTest {
     }
 
     @Test
+    fun `a tag keeps the emphasis of the word it replaces and takes no link`() {
+        val text = rich("#tr", span(Bold, 0, 3))
+        val edit = insertHashtag(text, caret(3), editorQuery(text, caret(3)), "#travel", trailingSpace = true)!!
+        assertEquals("#travel ", edit.rich.text)
+        assertEquals(listOf(span(Bold, 0, 8)), edit.rich.spans)
+        val linked = rich("site #a", span(Link("https://a"), 0, 4))
+        val after = insertHashtag(linked, caret(7), editorQuery(linked, caret(7)), "#apple", trailingSpace = false)!!
+        assertEquals("site #apple", after.rich.text)
+        assertEquals(listOf(span(Link("https://a"), 0, 4)), after.rich.spans)
+    }
+
+    @Test
+    fun `a tag takes the selection, and ends a line that another follows`() {
+        val chosen = UiseRichText("a word b")
+        assertEquals("a #x b", insertHashtag(chosen, TextRange(2, 6), null, "#x", trailingSpace = true)!!.rich.text)
+        val lines = UiseRichText("#a\nnext")
+        assertEquals("#ab \nnext", insertHashtag(lines, caret(2), editorQuery(lines, caret(2)), "#ab", trailingSpace = true)!!.rich.text)
+    }
+
+    @Test
+    fun `no tag in code, a link or a mention, or with a space`() {
+        assertNull(insertHashtag(UiseRichText("```\n"), caret(4), null, "#a", false))
+        assertNull(insertHashtag(rich("abcd", span(Link("https://a"), 0, 4)), caret(2), null, "#a", false))
+        assertNull(insertHashtag(mentioned, caret(5), null, "#a", false))
+        assertNull(insertHashtag(UiseRichText(""), caret(0), null, "#a b", false))
+        assertNull(insertHashtag(UiseRichText(""), caret(0), null, "#", false))
+    }
+
+    @Test
     fun `no mention in code, a link or a mention, or for a target with a space`() {
         assertNull(insertMention(UiseRichText("```\n"), caret(4), null, "A", "u1", false))
         assertNull(insertMention(rich("abcd", span(Link("https://a"), 0, 4)), caret(2), null, "A", "u1", false))

@@ -117,8 +117,8 @@ class UiseRichTextEditorState internal constructor(
     val formatState: UiseRichFormatState
         get() = if (mode == UiseEditingMode.Formatted) formatState(richText, selection, activePending()) else UiseRichFormatState()
 
-    // A plain text can name a person by a typed `@username` (the desktop offers the list there too); a `#tag` asks for nothing in it.
-    private fun rawQuery(): UiseEditorQuery? = editorQuery(richText, selection)?.takeIf { mode != UiseEditingMode.Plain || it.trigger == '@' }
+    // A plain text has both too: a typed `@username` names a person, and a `#tag` is ordinary text in every mode.
+    private fun rawQuery(): UiseEditorQuery? = editorQuery(richText, selection)
 
     /** The `@name` or `#tag` being typed at the caret, for suggestions, or null. */
     val query: UiseEditorQuery? get() = latch.filter(rawQuery())
@@ -309,6 +309,23 @@ class UiseRichTextEditorState internal constructor(
         }
     }
 
+    /**
+     * The [tag], with or without its `#`, in place of the `#word` at the caret, or of the selection, as one undo step;
+     * a space follows it where it ends its line. It is plain text, so it goes in every mode (desktop ME:8534-8563).
+     * Returns false where no tag can go, or over the limit.
+     */
+    fun insertHashtag(
+        tag: String,
+        trailingSpace: Boolean = true,
+    ): Boolean {
+        val query = rawQuery()
+        val written = "#" + tag.removePrefix("#")
+        val inserted = change(limit = true) { rich, range -> insertHashtag(rich, range, query, written, trailingSpace) }
+        // With no space after it the caret is still at a `#word`, the one just picked.
+        if (inserted) rawQuery()?.let(latch::pick)
+        return inserted
+    }
+
     /** [text] in place of the selection, an emoji for example, as one undo step. Returns false over the limit. */
     fun insertText(text: String): Boolean =
         change(limit = true) { rich, range ->
@@ -412,7 +429,7 @@ class UiseRichTextEditorState internal constructor(
         stored = result.rich
         pending = null
         pendingAt = null
-        if (mode != UiseEditingMode.Plain) latch.update(editorQuery(result.rich, result.selection))
+        latch.update(editorQuery(result.rich, result.selection))
         return result
     }
 

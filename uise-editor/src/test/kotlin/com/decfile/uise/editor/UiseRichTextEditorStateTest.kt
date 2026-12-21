@@ -303,12 +303,59 @@ class UiseRichTextEditorStateTest {
     }
 
     @Test
-    fun `the Plain mode asks for people, not for tags`() {
+    fun `the Plain mode asks for people and for tags`() {
         val editor = Editor("", UiseEditingMode.Plain)
         editor.type("hi @an")
         assertEquals(UiseEditorQuery('@', 3, "an"), editor.state.query)
         editor.type(" #ta")
+        assertEquals(UiseEditorQuery('#', 7, "ta"), editor.state.query)
+    }
+
+    @Test
+    fun `a tag replaces the query in every mode, with a space where it ends the line`() {
+        for (mode in UiseEditingMode.entries) {
+            val editor = Editor("", mode)
+            editor.type("go #tr")
+            assertTrue(editor.state.insertHashtag("travel"))
+            assertEquals("go #travel ", editor.text)
+            assertEquals(TextRange(11), editor.state.selection)
+            assertNull(editor.state.query)
+            editor.state.undo()
+            assertEquals("go #tr", editor.text)
+        }
+    }
+
+    @Test
+    fun `a tag picked inside a sentence takes the whole word, adds no space and does not ask again`() {
+        val editor = Editor("see #travel now", UiseEditingMode.Plain)
+        editor.select(7)
+        assertEquals(UiseEditorQuery('#', 4, "tr"), editor.state.query)
+        assertTrue(editor.state.insertHashtag("#tree"))
+        assertEquals("see #tree now", editor.text)
+        assertEquals(TextRange(9), editor.state.selection)
         assertNull(editor.state.query)
+        // More of the word is another question.
+        editor.type("s")
+        assertEquals(UiseEditorQuery('#', 4, "trees"), editor.state.query)
+    }
+
+    @Test
+    fun `a dismissed tag stays closed in the Plain mode`() {
+        val editor = Editor("", UiseEditingMode.Plain)
+        editor.type("#a")
+        editor.state.dismissQuery()
+        editor.type("b")
+        assertNull(editor.state.query)
+        editor.type(" #c")
+        assertEquals(UiseEditorQuery('#', 4, "c"), editor.state.query)
+    }
+
+    @Test
+    fun `a tag over the limit does not go in`() {
+        val editor = Editor("", options = UiseRichTextEditorOptions(maxLength = 5))
+        editor.type("#tr")
+        assertFalse(editor.state.insertHashtag("#travel"))
+        assertEquals("#tr", editor.text)
     }
 
     @Test

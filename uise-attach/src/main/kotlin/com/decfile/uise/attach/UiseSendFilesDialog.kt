@@ -41,7 +41,7 @@ fun UiseSendFilesDialog(
     onResult: (UiseSendFilesResult) -> Unit,
     onAddMore: (() -> Unit)? = null,
     onEditImage: ((UiseAttachItem) -> Unit)? = null,
-    commentSuggestions: (@Composable () -> Unit)? = null,
+    commentSuggestions: (@Composable (UiseSendFilesState) -> Unit)? = null,
 ) {
     Dialog(
         onDismissRequest = { onResult(UiseSendFilesResult.Cancel(state.comment.text)) },

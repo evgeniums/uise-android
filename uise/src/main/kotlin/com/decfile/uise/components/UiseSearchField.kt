@@ -36,7 +36,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.decfile.uise.R
@@ -67,9 +69,8 @@ fun UiseSearchField(
     enabled: Boolean = true,
     onClear: (() -> Unit)? = null,
 ) {
-    val spacing = UiseTheme.spacing
     val colors = UiseTheme.colors
-    val textStyle = UiseTheme.typography.material.bodyLarge.copy(color = colors.onSurface)
+    val textStyle = UiseTheme.typography.material.bodyLarge.copy(color = UiseTheme.colors.onSurface)
     BasicTextField(
         value = value,
         onValueChange = onValueChange,
@@ -81,46 +82,98 @@ fun UiseSearchField(
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         keyboardActions = KeyboardActions(onSearch = { onSearch?.invoke() }),
         decorationBox = { field ->
-            Row(
-                modifier =
-                    Modifier
-                        .heightIn(min = UiseSearchFieldDefaults.MinHeight)
-                        .background(colors.surfaceContainerHigh, CircleShape)
-                        .alpha(if (enabled) 1f else UiseListRowDefaults.DisabledAlpha)
-                        .padding(start = spacing.lg, end = if (value.isEmpty() && trailing == null) spacing.lg else spacing.xs),
-                horizontalArrangement = Arrangement.spacedBy(spacing.sm),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                UiseIcon(R.drawable.uise_ic_search, contentDescription = null, tint = colors.onSurfaceVariant)
-                Box(modifier = Modifier.weight(1f).padding(vertical = spacing.sm)) {
-                    if (value.isEmpty()) {
-                        Text(
-                            text = placeholder,
-                            style = textStyle.directedByContent(),
-                            color = colors.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                    field()
-                }
-                if (value.isNotEmpty()) {
-                    IconButton(
-                        onClick = {
-                            onValueChange("")
-                            onClear?.invoke()
-                        },
-                        enabled = enabled,
-                    ) {
-                        UiseIcon(
-                            R.drawable.uise_ic_x,
-                            contentDescription = stringResource(R.string.uise_search_clear),
-                            tint = colors.onSurfaceVariant,
-                        )
-                    }
-                }
-                trailing?.invoke(this)
-            }
+            SearchPill(value, placeholder, textStyle, trailing, enabled, clear = {
+                onValueChange("")
+                onClear?.invoke()
+            }, field)
         },
     )
+}
+
+/**
+ * The [UiseSearchField] of a caller that holds the cursor with the text, to put it where a text the caller changed
+ * itself ends, a suggestion that was picked for one.
+ */
+@Composable
+fun UiseSearchField(
+    value: TextFieldValue,
+    onValueChange: (TextFieldValue) -> Unit,
+    placeholder: String,
+    modifier: Modifier = Modifier,
+    trailing: (@Composable RowScope.() -> Unit)? = null,
+    onSearch: (() -> Unit)? = null,
+    enabled: Boolean = true,
+    onClear: (() -> Unit)? = null,
+) {
+    val colors = UiseTheme.colors
+    val textStyle = UiseTheme.typography.material.bodyLarge.copy(color = UiseTheme.colors.onSurface)
+    BasicTextField(
+        value = value,
+        onValueChange = onValueChange,
+        modifier = modifier.fillMaxWidth(),
+        enabled = enabled,
+        singleLine = true,
+        textStyle = textStyle,
+        cursorBrush = SolidColor(colors.primary),
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        keyboardActions = KeyboardActions(onSearch = { onSearch?.invoke() }),
+        decorationBox = { field ->
+            SearchPill(value.text, placeholder, textStyle, trailing, enabled, clear = {
+                onValueChange(TextFieldValue())
+                onClear?.invoke()
+            }, field)
+        },
+    )
+}
+
+/** The pill around the [field] that holds [text]: the icon, the placeholder, the clear button and [trailing]. */
+@Composable
+private fun SearchPill(
+    text: String,
+    placeholder: String,
+    textStyle: TextStyle,
+    trailing: (@Composable RowScope.() -> Unit)?,
+    enabled: Boolean,
+    clear: () -> Unit,
+    field: @Composable () -> Unit,
+) {
+    val spacing = UiseTheme.spacing
+    val colors = UiseTheme.colors
+    Row(
+        modifier =
+            Modifier
+                .heightIn(min = UiseSearchFieldDefaults.MinHeight)
+                .background(colors.surfaceContainerHigh, CircleShape)
+                .alpha(if (enabled) 1f else UiseListRowDefaults.DisabledAlpha)
+                .padding(start = spacing.lg, end = if (text.isEmpty() && trailing == null) spacing.lg else spacing.xs),
+        horizontalArrangement = Arrangement.spacedBy(spacing.sm),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        UiseIcon(R.drawable.uise_ic_search, contentDescription = null, tint = colors.onSurfaceVariant)
+        Box(modifier = Modifier.weight(1f).padding(vertical = spacing.sm)) {
+            if (text.isEmpty()) {
+                Text(
+                    text = placeholder,
+                    style = textStyle.directedByContent(),
+                    color = colors.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            field()
+        }
+        if (text.isNotEmpty()) {
+            IconButton(
+                onClick = clear,
+                enabled = enabled,
+            ) {
+                UiseIcon(
+                    R.drawable.uise_ic_x,
+                    contentDescription = stringResource(R.string.uise_search_clear),
+                    tint = colors.onSurfaceVariant,
+                )
+            }
+        }
+        trailing?.invoke(this)
+    }
 }

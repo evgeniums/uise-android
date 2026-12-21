@@ -87,7 +87,8 @@ private const val OptionsKey = "uise-send-options"
  * @param onAddMore the user asks for more items; null hides the button
  * @param onEditImage hands an image out to be edited, whether it is shown as a photo or as a file; the caller
  *   puts the result back with [UiseSendFilesState.replaceImage]. Null hides the action
- * @param commentSuggestions shown above the comment field, for suggestions of what is being typed
+ * @param commentSuggestions shown above the comment field, for suggestions of what is being typed; it reads and
+ *   changes [UiseSendFilesState.comment] of the state it is given
  */
 @Composable
 fun UiseSendFilesScreen(
@@ -96,7 +97,7 @@ fun UiseSendFilesScreen(
     modifier: Modifier = Modifier,
     onAddMore: (() -> Unit)? = null,
     onEditImage: ((UiseAttachItem) -> Unit)? = null,
-    commentSuggestions: (@Composable () -> Unit)? = null,
+    commentSuggestions: (@Composable (UiseSendFilesState) -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val thumbnails = LocalUiseThumbnails.current ?: remember(context) { UiseDecodedThumbnails(context) }
@@ -141,7 +142,7 @@ fun UiseSendFilesScreen(
                     )
                     SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
                 }
-                commentSuggestions?.invoke()
+                commentSuggestions?.invoke(state)
                 CommentBar(
                     state = state,
                     onAddMore = onAddMore,

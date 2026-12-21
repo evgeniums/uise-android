@@ -31,7 +31,7 @@ data class UiseEditorQuery(val trigger: Char, val start: Int, val prefix: String
 
 private const val MAX_QUERY_CHARS = 64
 
-private fun isHashtagWordChar(c: Char): Boolean = c.isLetterOrDigit() || c == '_'
+internal fun isHashtagWordChar(c: Char): Boolean = c.isLetterOrDigit() || c == '_'
 
 /** The query at the caret, or null. None in code, a link or a mention, or with a selection. */
 internal fun editorQuery(rich: UiseRichText, selection: TextRange): UiseEditorQuery? {
@@ -71,23 +71,31 @@ private fun hashtagQuery(text: String, caret: Int): UiseEditorQuery? {
  */
 internal class UiseQueryLatch {
     private var dismissed by mutableStateOf<UiseEditorQuery?>(null)
+    private var picked by mutableStateOf<UiseEditorQuery?>(null)
 
     fun dismiss(query: UiseEditorQuery) {
         dismissed = query
     }
 
+    /** A tag was picked and [query] is what it left at the caret: nothing to suggest until that word changes. */
+    fun pick(query: UiseEditorQuery) {
+        picked = query
+    }
+
     private fun isDismissed(query: UiseEditorQuery): Boolean =
         dismissed?.let { it.trigger == query.trigger && it.start == query.start } == true
 
-    /** [query], or null when it is the dismissed one. */
-    fun filter(query: UiseEditorQuery?): UiseEditorQuery? = query?.takeUnless(::isDismissed)
+    /** [query], or null when it is the dismissed one or what a pick just left. */
+    fun filter(query: UiseEditorQuery?): UiseEditorQuery? = query?.takeUnless { isDismissed(it) || it == picked }
 
     /** Told the query after each change: a query at another place ends the dismissal (desktop ME:3496-3504). */
     fun update(query: UiseEditorQuery?) {
         if (query != null && !isDismissed(query)) dismissed = null
+        if (query != picked) picked = null
     }
 
     fun reset() {
         dismissed = null
+        picked = null
     }
 }

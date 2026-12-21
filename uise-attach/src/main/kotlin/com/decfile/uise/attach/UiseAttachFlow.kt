@@ -279,7 +279,7 @@ fun UiseAttachFlow(
     controller: UiseAttachController,
     onResult: (UiseSendFilesResult) -> Unit,
     onEditImage: ((UiseAttachItem) -> Unit)? = null,
-    commentSuggestions: (@Composable () -> Unit)? = null,
+    commentSuggestions: (@Composable (UiseSendFilesState) -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val pickers = rememberUiseAttachPickers(controller.camera, controller::remaining, controller::onPicked)

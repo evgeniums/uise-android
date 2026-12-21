@@ -596,6 +596,39 @@ internal fun insertMention(
 }
 
 /**
+ * The [tag] (it has its `#`) in place of the `#word` of [query], the whole word even where the caret is inside it, or
+ * of the selection (desktop ME:4362-4381, 8534-8563). It keeps the bold, italic and such of the word, never a link.
+ * A space follows it when [trailingSpace] is set and the tag ends its line: in a sentence none is needed. Null where
+ * it cannot go: in a code block, a link or a mention.
+ */
+internal fun insertHashtag(
+    rich: UiseRichText,
+    selection: TextRange,
+    query: UiseEditorQuery?,
+    tag: String,
+    trailingSpace: Boolean,
+): UiseEdit? {
+    if (tag.length < 2 || tag.any(::isSpaceChar)) return null
+    val word = query?.takeIf { it.trigger == '#' && selection.collapsed }
+    val start = word?.start ?: selection.min
+    var end = selection.max
+    if (word != null) {
+        while (end < rich.text.length && isHashtagWordChar(rich.text[end])) end++
+    }
+    if (uiseInCodeBlock(rich, start) || touchesMention(rich, start, end)) return null
+    if (rich.spans.any { it.style is UiseRichStyle.Link && it.start < start && it.end > start }) return null
+    val typed = if (word != null) caretStyles(rich, selection.start) else caretOrReplacedStyles(rich, start, end)
+    val styles = typed.filter { it in EmphasisStyles }.toSet()
+    var result = replaceText(rich, start, end, tag, styles)
+    var caret = start + tag.length
+    if (trailingSpace && (caret == result.text.length || result.text[caret] == '\n')) {
+        result = replaceText(result, caret, caret, " ", styles)
+        caret++
+    }
+    return UiseEdit(result, TextRange(caret))
+}
+
+/**
  * [text] in place of the selection, an emoji for example. Inside a mention it goes after it, and a selection that
  * cuts a mention takes the whole of it.
  */
