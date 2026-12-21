@@ -84,7 +84,7 @@ object UiseVoiceRecorderDefaults {
     val ButtonSize = 48.dp
 
     /** How long a finger rests on the button before recording starts: a shorter tap never opens the microphone. */
-    const val HOLD_DELAY_MILLIS = 300L
+    const val HOLD_DELAY_MILLIS = 500L
 
     /** How much the button grows while it is held. */
     const val HELD_SCALE = 1.25f
