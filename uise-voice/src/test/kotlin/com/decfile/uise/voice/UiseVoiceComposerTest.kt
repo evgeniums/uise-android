@@ -108,6 +108,13 @@ class UiseVoiceComposerTest {
 
     private fun mic() = named("Record voice message")
 
+    /** Puts a finger on the microphone and rests it until the recording starts. */
+    private fun hold() {
+        mic().performTouchInput { down(center) }
+        composeRule.mainClock.advanceTimeBy(UiseVoiceRecorderDefaults.HOLD_DELAY_MILLIS)
+        composeRule.waitForIdle()
+    }
+
     private fun back() {
         composeRule.runOnUiThread { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
         composeRule.waitForIdle()
@@ -138,8 +145,7 @@ class UiseVoiceComposerTest {
     @Test
     fun holdingPutsTheRecorderInTheFieldsPlaceAndTheGestureGoesOn() {
         show()
-        mic().performTouchInput { down(center) }
-        composeRule.waitForIdle()
+        hold()
         text("The field").assertDoesNotExist()
         named("0 seconds").assertExists()
         // The same button still follows the finger after the row has changed.
@@ -289,8 +295,7 @@ class UiseVoiceComposerTest {
     @Test
     fun backWhileHeldLocksFirst() {
         show()
-        mic().performTouchInput { down(center) }
-        composeRule.waitForIdle()
+        hold()
         back()
         assertEquals(listOf(start, lock, cancel), events)
         assertEquals(Idle, state.phase)
@@ -326,8 +331,7 @@ class UiseVoiceComposerTest {
     @Test
     fun aTapAboveWhileHeldDoesNothing() {
         show()
-        mic().performTouchInput { down(center) }
-        composeRule.waitForIdle()
+        hold()
         state = state.copy(elapsedMs = 1_000)
         composeRule.onNodeWithTag("scrim").performTouchInput {
             down(1, center)
@@ -341,8 +345,7 @@ class UiseVoiceComposerTest {
     @Test
     fun aTouchThatBeganWhileHeldDoesNotCountAfterTheLock() {
         show()
-        mic().performTouchInput { down(center) }
-        composeRule.waitForIdle()
+        hold()
         composeRule.onNodeWithTag("scrim").performTouchInput { down(1, center) }
         state = state.copy(phase = Pinned, elapsedMs = 1_000)
         composeRule.waitForIdle()

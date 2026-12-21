@@ -83,6 +83,9 @@ data class UiseVoiceSlide(
 object UiseVoiceRecorderDefaults {
     val ButtonSize = 48.dp
 
+    /** How long a finger rests on the button before recording starts: a shorter tap never opens the microphone. */
+    const val HOLD_DELAY_MILLIS = 300L
+
     /** How much the button grows while it is held. */
     const val HELD_SCALE = 1.25f
 
@@ -109,20 +112,24 @@ object UiseVoiceRecorderDefaults {
     const val DOT_DIM_ALPHA = 0.24f
 }
 
-/** What a recording begins with: the keyboard closes, the phone ticks and the caller is told. */
+/** What a recording begins with: the keyboard closes, the phone buzzes and the caller is told. */
 @Composable
 internal fun rememberRecordingStart(onEvent: (UiseVoiceRecorderEvent) -> Unit): (locked: Boolean) -> Unit {
     val haptics = LocalHapticFeedback.current
     val keyboard = LocalSoftwareKeyboardController.current
+    val vibrate = rememberStartVibration()
     val currentOnEvent by rememberUpdatedState(onEvent)
-    return remember(haptics, keyboard) {
+    return remember(haptics, keyboard, vibrate) {
         { locked ->
             keyboard?.hide()
-            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+            if (!vibrate()) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
             currentOnEvent(UiseVoiceRecorderEvent.Start(locked))
         }
     }
 }
+
+/** How a finger left the button before recording started. */
+private enum class EarlyEnd { Lifted, Taken }
 
 /** The finger on the button, kept across recompositions. */
 private class Finger {
@@ -133,9 +140,10 @@ private class Finger {
 }
 
 /**
- * The microphone button. Pressed, it asks to start recording; the finger then slides toward the start edge to cancel,
- * slides up to lock, or is lifted to send. A finger that the system takes away locks. A screen reader and a keyboard
- * cannot hold and slide, so their click starts a locked recording at once.
+ * The microphone button. Held for [UiseVoiceRecorderDefaults.HOLD_DELAY_MILLIS], it asks to start recording; the
+ * finger then slides toward the start edge to cancel, slides up to lock, or is lifted to send. A finger lifted or taken
+ * away sooner starts nothing. After the start, a finger that the system takes away locks. A screen reader and a
+ * keyboard cannot hold and slide, so their click starts a locked recording at once.
  *
  * The button only reports what the user did; [held] comes from the caller's state. If the caller leaves the held phase
  * while the finger is still down, lifting it does nothing.
@@ -146,6 +154,7 @@ private class Finger {
  * @param enabled false when the caller does not allow recording now; a press then only calls [onDisabledPress].
  * @param disabledReason what a screen reader says about the disabled button.
  * @param onSlide how far the held finger has slid, for hints beside the button.
+ * @param onTap the finger was lifted before recording started.
  */
 @Composable
 fun UiseVoiceMicButton(
@@ -156,6 +165,7 @@ fun UiseVoiceMicButton(
     disabledReason: String? = null,
     onSlide: (UiseVoiceSlide) -> Unit = {},
     onDisabledPress: () -> Unit = {},
+    onTap: () -> Unit = {},
 ) {
     val colors = UiseTheme.colors
     val haptics = LocalHapticFeedback.current
@@ -167,6 +177,7 @@ fun UiseVoiceMicButton(
     val currentOnEvent by rememberUpdatedState(onEvent)
     val currentOnSlide by rememberUpdatedState(onSlide)
     val currentOnDisabledPress by rememberUpdatedState(onDisabledPress)
+    val currentOnTap by rememberUpdatedState(onTap)
 
     val finger = remember { Finger() }
     val coordinates = remember { arrayOfNulls<LayoutCoordinates>(1) }
@@ -185,6 +196,7 @@ fun UiseVoiceMicButton(
     }
 
     val start = rememberRecordingStart(onEvent)
+    val currentStart by rememberUpdatedState(start)
 
     fun settle(outcome: VoiceHoldOutcome) {
         currentOnSlide(UiseVoiceSlide.None)
@@ -236,10 +248,36 @@ fun UiseVoiceMicButton(
                             slop = viewConfiguration.touchSlop,
                             rightToLeft = rightToLeft,
                         )
+
+                    // Nothing is recorded until the finger has rested: a tap must not open the microphone.
+                    var position = down.position
+                    val early =
+                        withTimeoutOrNull<EarlyEnd>(UiseVoiceRecorderDefaults.HOLD_DELAY_MILLIS) {
+                            var end: EarlyEnd? = null
+                            while (end == null) {
+                                val event = awaitPointerEvent()
+                                val change = event.changes.firstOrNull { it.id == down.id }
+                                end =
+                                    when {
+                                        change == null || (!change.pressed && change.isConsumed) -> EarlyEnd.Taken
+                                        !change.pressed -> EarlyEnd.Lifted
+                                        else -> null
+                                    }
+                                if (change != null) position = change.position
+                                event.changes.forEach { it.consume() }
+                            }
+                            end
+                        }
+                    if (early == EarlyEnd.Lifted) currentOnTap()
+                    // Recording may have stopped being allowed while the finger rested.
+                    if (early != null || !currentEnabled) return@awaitEachGesture
+
                     finger.gesture = gesture
                     finger.wasHeld = false
                     try {
-                        start(false)
+                        currentStart(false)
+                        // A finger that slid while it was resting has already come this far.
+                        inWindow(position)?.let { gesture.move(it.x - origin.x, it.y - origin.y) }?.let(::settle)
                         while (true) {
                             val event = awaitPointerEvent()
                             val change = event.changes.firstOrNull { it.id == down.id }

@@ -16,6 +16,9 @@
 
 package com.decfile.uise.voice
 
+import android.content.Context
+import android.os.VibrationAttributes
+import android.os.VibratorManager
 import android.view.KeyEvent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -49,6 +52,7 @@ import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.decfile.uise.components.UiseCropRange
 import com.decfile.uise.theme.UiseTheme
@@ -61,6 +65,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -129,6 +134,19 @@ class UiseVoiceEndButtonTest {
         composeRule.waitForIdle()
     }
 
+    /** Puts a finger on the button, rests it until the recording starts, and goes on with [then]. */
+    private fun hold(then: (TouchInjectionScope.() -> Unit)? = null) {
+        touch { down(center) }
+        composeRule.mainClock.advanceTimeBy(UiseVoiceRecorderDefaults.HOLD_DELAY_MILLIS)
+        composeRule.waitForIdle()
+        if (then != null) touch(then)
+    }
+
+    private fun vibrationUsage(): Int? {
+        val vibrator = ApplicationProvider.getApplicationContext<Context>().getSystemService(VibratorManager::class.java).defaultVibrator
+        return (shadowOf(vibrator).vibrationAttributesFromLastVibration as VibrationAttributes?)?.usage
+    }
+
     private fun TouchInjectionScope.slideBy(
         x: Float = 0f,
         y: Float = 0f,
@@ -156,18 +174,90 @@ class UiseVoiceEndButtonTest {
     @Test
     fun holdingAndLettingGoSends() {
         show()
-        touch { down(center) }
+        hold()
         assertEquals(Held, state.phase)
+        // Asked for as media vibration, so that it is felt with touch feedback turned off.
+        assertEquals(VibrationAttributes.USAGE_MEDIA, vibrationUsage())
         touch { up() }
         assertEquals(listOf(start, send), events)
         assertEquals(Idle, state.phase)
+        assertEquals(emptyList<HapticFeedbackType>(), haptics)
+    }
+
+    @Test
+    fun withoutAVibratorTheStartIsStillTicked() {
+        val manager = ApplicationProvider.getApplicationContext<Context>().getSystemService(VibratorManager::class.java)
+        shadowOf(manager.defaultVibrator).setHasVibrator(false)
+        show()
+        hold()
         assertEquals(listOf(HapticFeedbackType.LongPress), haptics)
+        assertEquals(null, vibrationUsage())
+    }
+
+    @Test
+    fun aTapRecordsNothingAndSaysToHold() {
+        show()
+        touch {
+            down(center)
+            up()
+        }
+        composeRule.onNodeWithText("Hold to record, release to send").assertExists()
+        composeRule.mainClock.advanceTimeBy(UiseVoiceRecorderDefaults.HINT_MILLIS)
+        composeRule.onNodeWithText("Hold to record, release to send").assertDoesNotExist()
+        composeRule.runOnIdle { assertEquals(emptyList<UiseVoiceRecorderEvent>(), events) }
+        assertEquals(null, vibrationUsage())
+        assertEquals(emptyList<HapticFeedbackType>(), haptics)
+    }
+
+    @Test
+    fun recordingStartsOnlyAfterTheFingerHasRested() {
+        composeRule.mainClock.autoAdvance = false
+        show()
+        mic().performTouchInput { down(center) }
+        composeRule.mainClock.advanceTimeBy(UiseVoiceRecorderDefaults.HOLD_DELAY_MILLIS - 20, ignoreFrameDuration = true)
+        composeRule.runOnIdle { assertEquals(emptyList<UiseVoiceRecorderEvent>(), events) }
+        composeRule.mainClock.advanceTimeBy(40, ignoreFrameDuration = true)
+        composeRule.runOnIdle { assertEquals(listOf<UiseVoiceRecorderEvent>(start), events) }
+    }
+
+    @Test
+    fun aTouchTakenBeforeTheStartIsNeitherARecordingNorATap() {
+        show()
+        touch {
+            down(center)
+            cancel()
+        }
+        composeRule.mainClock.advanceTimeBy(UiseVoiceRecorderDefaults.HOLD_DELAY_MILLIS)
+        composeRule.onNodeWithText("Hold to record, release to send").assertDoesNotExist()
+        composeRule.runOnIdle { assertEquals(emptyList<UiseVoiceRecorderEvent>(), events) }
+    }
+
+    @Test
+    fun recordingDisallowedWhileTheFingerRestsStartsNothing() {
+        show()
+        touch { down(center) }
+        voiceEnabled = false
+        composeRule.waitForIdle()
+        composeRule.mainClock.advanceTimeBy(UiseVoiceRecorderDefaults.HOLD_DELAY_MILLIS)
+        composeRule.runOnIdle { assertEquals(emptyList<UiseVoiceRecorderEvent>(), events) }
+    }
+
+    @Test
+    fun aSlideMadeBeforeTheStartCounts() {
+        composeRule.mainClock.autoAdvance = false
+        show()
+        mic().performTouchInput {
+            down(center)
+            moveTo(center + Offset(0f, -90.dp.toPx()), delayMillis = 0)
+        }
+        composeRule.mainClock.advanceTimeBy(UiseVoiceRecorderDefaults.HOLD_DELAY_MILLIS + 20, ignoreFrameDuration = true)
+        composeRule.runOnIdle { assertEquals(listOf(start, lock), events) }
     }
 
     @Test
     fun theMicrophoneStaysWhileHeldEvenWithSomethingToSend() {
         show()
-        touch { down(center) }
+        hold()
         hasContent = true
         composeRule.waitForIdle()
         mic().assertExists()
@@ -178,14 +268,11 @@ class UiseVoiceEndButtonTest {
     @Test
     fun slidingTowardTheStartCancels() {
         show()
-        touch {
-            down(center)
-            slideBy(x = -130f)
-        }
+        hold { slideBy(x = -130f) }
         assertEquals(listOf(start, cancel), events)
         assertEquals(Idle, state.phase)
         assertEquals(UiseVoiceSlide.None, slide)
-        assertEquals(listOf(HapticFeedbackType.LongPress, HapticFeedbackType.Reject), haptics)
+        assertEquals(listOf(HapticFeedbackType.Reject), haptics)
         touch { up() }
         assertEquals(listOf(start, cancel), events)
     }
@@ -193,10 +280,7 @@ class UiseVoiceEndButtonTest {
     @Test
     fun theSlideIsReportedOnTheWay() {
         show()
-        touch {
-            down(center)
-            slideBy(x = -60f)
-        }
+        hold { slideBy(x = -60f) }
         assertEquals(0.5f, slide.toCancel, 0.01f)
         assertEquals(0f, slide.toLock)
         touch { up() }
@@ -206,10 +290,7 @@ class UiseVoiceEndButtonTest {
     @Test
     fun slidingUpLocksAndLettingGoThenSendsNothing() {
         show()
-        touch {
-            down(center)
-            slideBy(y = -90f)
-        }
+        hold { slideBy(y = -90f) }
         assertEquals(Pinned, state.phase)
         assertEquals(HapticFeedbackType.GestureThresholdActivate, haptics.last())
         // The microphone has given its place to Send, under the same finger.
@@ -225,8 +306,7 @@ class UiseVoiceEndButtonTest {
     @Test
     fun rightToLeftCancelIsToTheRight() {
         show(direction = LayoutDirection.Rtl)
-        touch {
-            down(center)
+        hold {
             slideBy(x = 130f)
             up()
         }
@@ -236,10 +316,7 @@ class UiseVoiceEndButtonTest {
     @Test
     fun aLostTouchLocks() {
         show()
-        touch {
-            down(center)
-            slideBy(x = -60f)
-        }
+        hold { slideBy(x = -60f) }
         touch { cancel() }
         assertEquals(listOf(start, lock), events)
         assertEquals(Pinned, state.phase)
@@ -248,8 +325,8 @@ class UiseVoiceEndButtonTest {
     @Test
     fun aSecondFingerChangesNothing() {
         show()
+        hold()
         touch {
-            down(0, center)
             down(1, center + Offset(4f, 4f))
             moveTo(1, center + Offset(-500f, 0f))
             up(1)
@@ -265,7 +342,7 @@ class UiseVoiceEndButtonTest {
         bottom = 300.dp
         composeRule.waitForIdle()
         // As when the keyboard closes on the press: the composer drops while the finger stays where it is.
-        touch { down(center) }
+        hold()
         bottom = 0.dp
         composeRule.waitForIdle()
         touch {
@@ -280,7 +357,7 @@ class UiseVoiceEndButtonTest {
     @Test
     fun whenTheCallerEndsTheHoldLettingGoDoesNothing() {
         show()
-        touch { down(center) }
+        hold()
         // The recorder reached its limit and paused by itself.
         state = state.copy(phase = Paused)
         composeRule.waitForIdle()

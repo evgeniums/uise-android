@@ -64,8 +64,8 @@ import com.decfile.uise.R as UiseR
  * something is typed, and while a recording is locked or paused it sends the recording. It stays the microphone for as
  * long as it is held, so that the release is never lost.
  *
- * Above the microphone it shows a hint: after a recording that was too short ([UiseVoiceRecorderState.tooShort]), and,
- * with [disabledReason], when the disabled button is pressed.
+ * Above the microphone it shows a hint: after a tap too short to start recording or a recording that was too short
+ * ([UiseVoiceRecorderState.tooShort]), and, with [disabledReason], when the disabled button is pressed.
  *
  * @param state the recorder, owned by the caller.
  * @param onEvent what the user did with the recording.
@@ -111,11 +111,20 @@ fun UiseVoiceEndButton(
             pressedDisabled = false
         }
     }
+    var taps by remember { mutableIntStateOf(0) }
+    var tapped by remember { mutableStateOf(false) }
+    LaunchedEffect(taps) {
+        if (taps > 0) {
+            tapped = true
+            delay(UiseVoiceRecorderDefaults.HINT_MILLIS)
+            tapped = false
+        }
+    }
     val hint =
         when {
             showSend || phase != UiseVoiceRecorderPhase.Idle -> null
             !voiceEnabled -> disabledReason.takeIf { pressedDisabled }
-            state.tooShort -> stringResource(R.string.uise_voice_hold_hint)
+            state.tooShort || tapped -> stringResource(R.string.uise_voice_hold_hint)
             else -> null
         }
 
@@ -180,6 +189,7 @@ fun UiseVoiceEndButton(
                         disabledReason = disabledReason,
                         onSlide = onSlide,
                         onDisabledPress = { disabledPresses++ },
+                        onTap = { taps++ },
                     )
                 }
             }
