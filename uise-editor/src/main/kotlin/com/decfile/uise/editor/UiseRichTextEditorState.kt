@@ -117,7 +117,8 @@ class UiseRichTextEditorState internal constructor(
     val formatState: UiseRichFormatState
         get() = if (mode == UiseEditingMode.Formatted) formatState(richText, selection, activePending()) else UiseRichFormatState()
 
-    private fun rawQuery(): UiseEditorQuery? = if (mode == UiseEditingMode.Plain) null else editorQuery(richText, selection)
+    // A plain text can name a person by a typed `@username` (the desktop offers the list there too); a `#tag` asks for nothing in it.
+    private fun rawQuery(): UiseEditorQuery? = editorQuery(richText, selection)?.takeIf { mode != UiseEditingMode.Plain || it.trigger == '@' }
 
     /** The `@name` or `#tag` being typed at the caret, for suggestions, or null. */
     val query: UiseEditorQuery? get() = latch.filter(rawQuery())

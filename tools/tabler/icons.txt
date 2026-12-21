@@ -87,6 +87,7 @@ outline volume-off
 outline progress-check
 outline exclamation-circle
 outline share-3 mirror
+outline message-circle
 outline message-circle-heart
 outline phone-incoming
 outline phone-outgoing

@@ -303,6 +303,15 @@ class UiseRichTextEditorStateTest {
     }
 
     @Test
+    fun `the Plain mode asks for people, not for tags`() {
+        val editor = Editor("", UiseEditingMode.Plain)
+        editor.type("hi @an")
+        assertEquals(UiseEditorQuery('@', 3, "an"), editor.state.query)
+        editor.type(" #ta")
+        assertNull(editor.state.query)
+    }
+
+    @Test
     fun `a mention in the Markdown mode is its source`() {
         val editor = Editor("hi @a", UiseEditingMode.Markdown)
         assertTrue(editor.state.insertMention("Ann [x]", "u1"))
