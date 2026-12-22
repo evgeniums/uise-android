@@ -29,10 +29,13 @@ import com.decfile.uise.markdown.uiseParseMarkdown
  *
  * A style that markdown cannot express at its place is left out there: an underline inside a word, for example.
  * Leading spaces of a line are written as no-break spaces, trailing ones are dropped, and an empty line is written as
- * a zero-width space, so that the blank line survives.
+ * a zero-width space, so that the blank line survives. Inline code typed as backticks (`like this`) is written as code
+ * and not escaped.
  */
 fun uiseWriteMarkdown(rich: UiseRichText, mentionScheme: String? = null): String =
-    UiseMarkdownWriter(mentionScheme).write(rich, fences = true)
+    // Inline code typed as backticks is written as the code it is, as a typed fence is kept (desktop
+    // convertLiteralCodeSpansForExport); here and not in the writer, which writes exactly the model it is given.
+    UiseMarkdownWriter(mentionScheme).write(withLiteralCodeSpans(rich), fences = true)
 
 /** [text] as markdown that shows it as it is, line by line. */
 fun uiseEscapeMarkdown(text: String): String = UiseMarkdownWriter(null).write(UiseRichText(text), fences = false)

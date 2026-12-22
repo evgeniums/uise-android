@@ -97,6 +97,32 @@ class UiseMarkdownTextTest {
     }
 
     @Test
+    fun aTapOnInlineCodeGivesItsText() {
+        val copied = mutableListOf<String>()
+        show { UiseMarkdownText("Run `npm i` now", onLinkClick = {}, onCodeClick = { copied += it }) }
+        composeRule.onNodeWithText("Run npm i now").performFirstLinkClick()
+        composeRule.runOnIdle { assertEquals(listOf("npm i"), copied) }
+    }
+
+    @Test
+    fun inlineCodeInALinkFollowsTheLinkAndCopiesNothing() {
+        val tapped = mutableListOf<String>()
+        val copied = mutableListOf<String>()
+        show {
+            UiseMarkdownText(
+                "See [`docs`](https://example.com/docs) now",
+                onLinkClick = { tapped += it },
+                onCodeClick = { copied += it },
+            )
+        }
+        composeRule.onNodeWithText("See docs now").performFirstLinkClick()
+        composeRule.runOnIdle {
+            assertEquals(listOf("https://example.com/docs"), tapped)
+            assertTrue(copied.isEmpty())
+        }
+    }
+
+    @Test
     fun aLinkInAListGivesItsUrl() {
         val tapped = mutableListOf<String>()
         show {

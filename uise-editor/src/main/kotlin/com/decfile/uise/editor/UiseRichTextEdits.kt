@@ -689,11 +689,11 @@ internal fun sliceRich(
     return UiseRichText(rich.text.substring(from, to), spans, lines)
 }
 
-/** Whether [rich] holds formatting that was applied, as opposed to text: a style, a line format or a closed fence. */
+/** Whether [rich] holds formatting that was applied, as opposed to text: a style, a line format, a closed fence or inline code typed as backticks. */
 internal fun hasAppliedFormatting(rich: UiseRichText): Boolean =
     rich.spans.isNotEmpty() ||
         rich.lines.any { it != UiseLineFormat() } ||
-        UiseFenceRole.Close in uiseFenceRoles(rich)
+        uiseFenceRoles(rich).let { roles -> UiseFenceRole.Close in roles || uiseLiteralCodeOf(rich, roles).isNotEmpty() }
 
 // --- State of the formatting at the caret ---
 

@@ -25,13 +25,18 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 
+/** The tag of the tap on inline code. It is not a link: [uiseLinkLongClick] leaves it to the parent. */
+internal const val CODE_CLICK_TAG = "uise-inline-code"
+
 /**
  * This text as an [AnnotatedString] drawn in [style]. Every link calls [onLinkClick] with its URL; with `null`,
- * links are coloured but do nothing.
+ * links are coloured but do nothing. A tap on inline code, outside a link, calls [onCodeClick] with its text; with
+ * `null` it does nothing, and the code is drawn as before either way.
  */
 fun UiseInlineText.toAnnotatedString(
     style: UiseMarkdownStyle,
     onLinkClick: ((url: String) -> Unit)? = null,
+    onCodeClick: ((code: String) -> Unit)? = null,
 ): AnnotatedString =
     buildAnnotatedString {
         append(text)
@@ -62,6 +67,32 @@ fun UiseInlineText.toAnnotatedString(
                 )
             val listener = onLinkClick?.let { click -> { _: LinkAnnotation -> click(link.url) } }
             addLink(LinkAnnotation.Clickable(tag = link.url, styles = styles, linkInteractionListener = listener), start, end)
+        }
+
+        if (onCodeClick != null) {
+            // Each run of code that no link covers, whole: the emphasis inside it splits its styles, not the code.
+            val runs = ArrayList<IntRange>()
+            for (code in styles.filter { it.style == UiseInlineStyle.Code }.sortedBy { it.start }) {
+                val from = clamp(code.start)
+                val to = clamp(code.end)
+                if (from >= to) continue
+                val last = runs.lastOrNull()
+                if (last != null && from <= last.last + 1) runs[runs.size - 1] = last.first until maxOf(last.last + 1, to) else runs += from until to
+            }
+            for (run in runs) {
+                if (links.any { clamp(it.start) < run.last + 1 && run.first < clamp(it.end) }) continue
+                val code = text.substring(run.first, run.last + 1)
+                val pressed = SpanStyle(background = style.linkColor.copy(alpha = 0.12f))
+                addLink(
+                    LinkAnnotation.Clickable(
+                        tag = CODE_CLICK_TAG,
+                        styles = TextLinkStyles(style = null, pressedStyle = pressed),
+                        linkInteractionListener = { _: LinkAnnotation -> onCodeClick(code) },
+                    ),
+                    run.first,
+                    run.last + 1,
+                )
+            }
         }
     }
 

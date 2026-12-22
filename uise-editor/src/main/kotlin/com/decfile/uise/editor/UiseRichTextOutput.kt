@@ -196,6 +196,13 @@ internal class UiseRichTextOutput(
         }
         if (!formatted) return
 
+        // Inline code typed as backticks, in the code font and colour of a block of code, the backticks kept (desktop
+        // ME:highlightLiteralCodeSpans). After the lines, so that it wins over the quote colour; the styles of the runs
+        // follow, and a link or a mention that overlaps is not inline code (see uiseLiteralCodeOf).
+        for (code in uiseLiteralCodeOf(rich, roles)) {
+            addStyle(SpanStyle(fontFamily = look.codeFontFamily, color = look.codeBlockColor), shown(code.start), shown(code.end))
+        }
+
         // Styles per piece of text with one set of them, so that an underline and a line through are both drawn.
         val cuts = sortedSetOf(0, text.length)
         for (span in rich.spans) {

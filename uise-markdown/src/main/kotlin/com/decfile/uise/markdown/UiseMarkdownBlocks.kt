@@ -68,6 +68,8 @@ internal class MarkdownScope(
     val onLink: (String) -> Unit,
     val onCopy: (String) -> Unit,
     val onLinkLongClick: ((String) -> Unit)? = null,
+    /** A tap on inline code, with its text; `null` leaves inline code as plain styled text. */
+    val onCodeClick: ((String) -> Unit)? = null,
 )
 
 /** A text whose links take long presses when the caller asked for them. */
@@ -161,7 +163,7 @@ private fun headingScale(level: Int) =
 
 @Composable
 private fun InlineText(content: UiseInlineText, scope: MarkdownScope, modifier: Modifier = Modifier, heading: Int = 0) {
-    val text = remember(content, scope) { content.toAnnotatedString(scope.style, scope.onLink) }
+    val text = remember(content, scope) { content.toAnnotatedString(scope.style, scope.onLink, scope.onCodeClick) }
     // A paragraph in another script than the rest of the message takes its own direction.
     val base = scope.style.textStyle.copy(textDirection = TextDirection.Content)
     val textStyle =
@@ -324,7 +326,7 @@ private fun TableBlock(table: UiseMarkdownBlock.Table, scope: MarkdownScope) {
             content = {
                 rows.forEachIndexed { row, cells ->
                     cells.forEach { cell ->
-                        val text = remember(cell, scope) { cell.toAnnotatedString(style, scope.onLink) }
+                        val text = remember(cell, scope) { cell.toAnnotatedString(style, scope.onLink, scope.onCodeClick) }
                         val cellStyle = style.textStyle.copy(textDirection = TextDirection.Content)
                         LinkText(
                             text = text,

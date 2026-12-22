@@ -119,7 +119,8 @@ internal fun TextLayoutResult.linkAt(finger: Offset): String? {
         .firstNotNullOfOrNull { offset ->
             text.getLinkAnnotations(offset, offset + 1).firstNotNullOfOrNull { range ->
                 when (val link = range.item) {
-                    is LinkAnnotation.Clickable -> link.tag
+                    // A tap on inline code is not a link: a long press on it is a long press on the message.
+                    is LinkAnnotation.Clickable -> link.tag.takeUnless { it == CODE_CLICK_TAG }
                     is LinkAnnotation.Url -> link.url
                     else -> null
                 }
