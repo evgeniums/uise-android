@@ -45,8 +45,30 @@ class AvatarTextTest {
     }
 
     @Test
-    fun emojiIsNotCutInHalf() {
-        assertEquals("😀E", avatarInitials("😀 Emoji"))
+    fun partsWithoutLetterOrDigitAreNotWords() {
+        assertEquals("OT", avatarInitials("One - Two"))
+        assertEquals("O", avatarInitials("One -"))
+        assertEquals("C", avatarInitials("& Co"))
+        assertEquals("E", avatarInitials("😀 Emoji"))
+    }
+
+    @Test
+    fun initialIsTheFirstLetterOrDigitOfTheWord() {
+        assertEquals("AB", avatarInitials("(Alice) Bob"))
+        assertEquals("T4", avatarInitials("Team 42"))
+        assertEquals("2T", avatarInitials("2024 Trip"))
+    }
+
+    @Test
+    fun nameWithoutAnyWordGivesItsFirstSymbol() {
+        assertEquals("-", avatarInitials("- -"))
+        assertEquals("😀", avatarInitials("😀"))
+        assertEquals("😀", avatarInitials(" 😀 😀 "))
+    }
+
+    @Test
+    fun symbolOutsideBmpIsNotCutInHalf() {
+        assertEquals("𝐀B", avatarInitials("𝐀lpha Beta"))
     }
 
     @Test

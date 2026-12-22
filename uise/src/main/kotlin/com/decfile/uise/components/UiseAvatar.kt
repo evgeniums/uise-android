@@ -164,17 +164,24 @@ private fun UiseAvatarStatus.textRes(): Int =
     }
 
 /**
- * Up to two initials: the first letters of the first and of the last word of [name], upper-cased.
- * "?" when the name is blank. Works on code points, so an emoji or a letter outside the BMP is not cut in half.
+ * Up to two initials, upper-cased: those of the first and of the last word of [name].
+ * A word is a whitespace-separated part of the name that has a letter or a digit, and its initial is the first letter
+ * or digit in it: "(Alice) Bob" gives "AB", "One - Two" gives "OT". A name with no word at all ("-", an emoji) gives
+ * its first symbol. "?" when the name is blank. Works on code points, so an emoji or a letter outside the BMP is not
+ * cut in half.
  */
 internal fun avatarInitials(name: String): String {
-    val words = name.trim().split(WHITESPACE).filter { it.isNotEmpty() }
-    if (words.isEmpty()) {
+    val parts = name.trim().split(WHITESPACE).filter { it.isNotEmpty() }
+    if (parts.isEmpty()) {
         return "?"
     }
-    val first = words.first().firstCodePoint()
-    val initials = if (words.size == 1) first else first + words.last().firstCodePoint()
-    return initials.uppercase()
+    val initials = parts.mapNotNull { it.firstLetterOrDigit() }
+    val result = when (initials.size) {
+        0 -> parts.first().firstCodePoint()
+        1 -> initials.first()
+        else -> initials.first() + initials.last()
+    }
+    return result.uppercase()
 }
 
 /** Stable index into a palette of [size] colours for [name]; the case and the outer spaces of the name do not matter. */
@@ -183,3 +190,16 @@ internal fun avatarColorIndex(name: String, size: Int): Int = Math.floorMod(name
 private val WHITESPACE = Regex("\\s+")
 
 private fun String.firstCodePoint(): String = String(Character.toChars(codePointAt(0)))
+
+/** The first letter or digit of this string as a string, or null when it has none. */
+private fun String.firstLetterOrDigit(): String? {
+    var i = 0
+    while (i < length) {
+        val cp = codePointAt(i)
+        if (Character.isLetterOrDigit(cp)) {
+            return String(Character.toChars(cp))
+        }
+        i += Character.charCount(cp)
+    }
+    return null
+}
