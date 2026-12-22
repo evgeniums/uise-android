@@ -59,6 +59,20 @@ internal fun UiseListRowGallery() {
                 trailing = { UiseBadge(count = 250) },
                 onClick = {},
             )
+            UiseListRow(
+                title = "Alex Rivera",
+                titleNote = "For work",
+                subtitle = "@alex",
+                leading = { UiseAvatar(name = "Alex Rivera") },
+                onClick = {},
+            )
+            UiseListRow(
+                title = LONG_TEXT,
+                titleNote = LONG_TEXT,
+                leading = { UiseAvatar(name = "Long") },
+                trailing = { UiseBadge(count = 3) },
+                onClick = {},
+            )
             UiseListRow(title = "مريم الخطيب", subtitle = "متصلة الآن", leading = { UiseAvatar(name = "مريم") })
             UiseListRow(title = "A switch", trailing = { Switch(checked = true, onCheckedChange = null) })
             UiseListRow(

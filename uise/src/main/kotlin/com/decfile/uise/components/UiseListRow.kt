@@ -49,6 +49,7 @@ object UiseListRowDefaults {
  * @param onLongClickLabel what the long press does, for screen readers.
  * @param titleColor overrides the colour of the title, for a row that is an action.
  * @param subtitleColor overrides the colour of the subtitle, for a line that warns.
+ * @param titleNote a quieter text after the title on the same line, see [UiseTitleWithNote]; none when null or blank.
  */
 @Composable
 fun UiseListRow(
@@ -63,6 +64,7 @@ fun UiseListRow(
     enabled: Boolean = true,
     titleColor: Color = Color.Unspecified,
     subtitleColor: Color = Color.Unspecified,
+    titleNote: String? = null,
 ) {
     val spacing = UiseTheme.spacing
     val colors = UiseTheme.colors
@@ -97,13 +99,22 @@ fun UiseListRow(
     ) {
         leading?.invoke()
         Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = type.bodyLarge.directedByContent(),
-                color = titleColor.takeOrElse { colors.onSurface },
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            if (titleNote.isNullOrBlank()) {
+                Text(
+                    text = title,
+                    style = type.bodyLarge.directedByContent(),
+                    color = titleColor.takeOrElse { colors.onSurface },
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            } else {
+                UiseTitleWithNote(
+                    title = title,
+                    note = titleNote,
+                    style = type.bodyLarge,
+                    titleColor = titleColor.takeOrElse { colors.onSurface },
+                )
+            }
             if (subtitle != null) {
                 Text(
                     text = subtitle,
