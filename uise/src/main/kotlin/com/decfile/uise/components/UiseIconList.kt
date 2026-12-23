@@ -180,4 +180,7 @@ val uiseIconEntries: List<UiseIconEntry> =
         UiseIconEntry("select", false, R.drawable.uise_ic_select),
         UiseIconEntry("grip-vertical", false, R.drawable.uise_ic_grip_vertical),
         UiseIconEntry("pinned-off", false, R.drawable.uise_ic_pinned_off),
+        UiseIconEntry("maximize", false, R.drawable.uise_ic_maximize),
+        UiseIconEntry("text-wrap", false, R.drawable.uise_ic_text_wrap),
+        UiseIconEntry("external-link", false, R.drawable.uise_ic_external_link),
     )

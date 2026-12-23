@@ -2,4 +2,15 @@
 <resources>
   <!-- Spoken name of the button that copies a block of code in a message -->
   <string name="uise_md_copy_code">Copy code</string>
+  <!-- Spoken name of the button that copies a table in a message -->
+  <string name="uise_md_copy_table">Copy table</string>
+  <!-- Spoken names of the buttons that open a block of code or a table over the whole screen -->
+  <string name="uise_md_expand_code">Open code full screen</string>
+  <string name="uise_md_expand_table">Open table full screen</string>
+  <!-- The full-screen view of a table or a block of code: its title (a block of code that names its language shows that)
+       and the spoken names of its buttons -->
+  <string name="uise_md_viewer_table">Table</string>
+  <string name="uise_md_viewer_code">Code</string>
+  <string name="uise_md_viewer_close">Close</string>
+  <string name="uise_md_viewer_wrap">Wrap lines</string>
 </resources>

@@ -17,7 +17,7 @@
 package com.decfile.uise.markdown
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -40,6 +40,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
@@ -59,6 +60,8 @@ import androidx.compose.ui.unit.isSpecified
 import com.decfile.uise.R
 import com.decfile.uise.components.UiseIcon
 import com.decfile.uise.theme.UiseTheme
+import com.decfile.uise.markdown.syntax.uiseHighlightCode
+import kotlin.math.roundToInt
 import com.decfile.uise.markdown.R as MarkdownR
 
 /** What every block needs. The callbacks read the latest ones of the caller. */
@@ -70,6 +73,11 @@ internal class MarkdownScope(
     val onLinkLongClick: ((String) -> Unit)? = null,
     /** A tap on inline code, with its text; `null` leaves inline code as plain styled text. */
     val onCodeClick: ((String) -> Unit)? = null,
+    val onCopyTable: (UiseMarkdownBlock.Table) -> Unit = {},
+    /** Opens a table or a block of code larger; `null` leaves out the button. */
+    val onExpand: ((UiseMarkdownBlock) -> Unit)? = null,
+    /** A long press on a button of a table or a block of code. */
+    val onButtonLongClick: (() -> Unit)? = null,
 )
 
 /** A text whose links take long presses when the caller asked for them. */
@@ -136,7 +144,7 @@ internal fun MarkdownBlocks(
 }
 
 @Composable
-private fun MarkdownBlock(block: UiseMarkdownBlock, scope: MarkdownScope, listDepth: Int) {
+internal fun MarkdownBlock(block: UiseMarkdownBlock, scope: MarkdownScope, listDepth: Int) {
     when (block) {
         is UiseMarkdownBlock.Paragraph -> InlineText(block.content, scope)
         is UiseMarkdownBlock.Heading -> InlineText(block.content, scope, heading = block.level)
@@ -190,36 +198,68 @@ private fun CodeBlock(block: UiseMarkdownBlock.Code, scope: MarkdownScope) {
 private fun CodeSlab(block: UiseMarkdownBlock.Code, scope: MarkdownScope) {
     val style = scope.style
     val padding = style.codeBlockPadding
-    val dimmed = LocalContentColor.current.copy(alpha = style.quoteTextAlpha)
+    val code =
+        remember(block, style.syntaxColors) {
+            // Longer code stays plain: the colours are made while the list scrolls.
+            val language = block.language.takeIf { block.code.length <= UiseMarkdownDefaults.MAX_HIGHLIGHTED_CHARS }
+            uiseHighlightCode(block.code, language, style.syntaxColors)
+        }
     Column(
         Modifier.hugWidth().clip(style.codeBlockShape).background(style.codeBlockBackground),
     ) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = block.language.orEmpty(),
-                modifier = Modifier.weight(1f).padding(start = padding),
-                style = UiseTheme.typography.caption,
-                color = dimmed,
-                maxLines = 1,
-            )
-            val copyLabel = stringResource(MarkdownR.string.uise_md_copy_code)
-            Box(
-                Modifier.clip(UiseTheme.shapes.extraSmallShape)
-                    .clickable(onClickLabel = copyLabel, role = Role.Button) { scope.onCopy(block.code) }
-                    .padding(UiseTheme.spacing.sm),
-            ) {
-                UiseIcon(R.drawable.uise_ic_copy, copyLabel, size = UiseMarkdownDefaults.CopyIconSize, tint = dimmed)
-            }
-        }
+        BlockStrip(
+            title = block.language.orEmpty(),
+            copyLabel = stringResource(MarkdownR.string.uise_md_copy_code),
+            onCopy = { scope.onCopy(block.code) },
+            expandLabel = stringResource(MarkdownR.string.uise_md_expand_code),
+            onExpand = scope.onExpand?.let { expand -> { expand(block) } },
+            scope = scope,
+        )
         // Code keeps its lines: wrapping would break the indentation that carries its structure.
         Text(
-            text = block.code,
+            text = code,
             modifier =
                 Modifier.horizontalScroll(rememberScrollState())
                     .padding(start = padding, end = padding, bottom = padding),
             style = style.textStyle.copy(fontFamily = style.codeFontFamily, textDirection = TextDirection.Ltr),
             softWrap = false,
         )
+    }
+}
+
+/** The row above a table or a block of code: its title and the buttons. It does not scroll with the content. */
+@Composable
+private fun BlockStrip(
+    title: String,
+    copyLabel: String,
+    onCopy: () -> Unit,
+    expandLabel: String,
+    onExpand: (() -> Unit)?,
+    scope: MarkdownScope,
+) {
+    val dimmed = LocalContentColor.current.copy(alpha = scope.style.quoteTextAlpha)
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            text = title,
+            modifier = Modifier.weight(1f).padding(start = scope.style.codeBlockPadding),
+            style = UiseTheme.typography.caption,
+            color = dimmed,
+            maxLines = 1,
+        )
+        StripButton(R.drawable.uise_ic_copy, copyLabel, dimmed, scope.onButtonLongClick, onCopy)
+        if (onExpand != null) StripButton(R.drawable.uise_ic_maximize, expandLabel, dimmed, scope.onButtonLongClick, onExpand)
+    }
+}
+
+/** 48 dp wide; Compose extends the touch area of the low row to 48 dp. */
+@Composable
+private fun StripButton(icon: Int, label: String, tint: Color, onLongClick: (() -> Unit)?, onClick: () -> Unit) {
+    Box(
+        Modifier.clip(UiseTheme.shapes.extraSmallShape)
+            .combinedClickable(onClickLabel = label, role = Role.Button, onLongClick = onLongClick, onClick = onClick)
+            .padding(horizontal = UiseTheme.spacing.lg, vertical = UiseTheme.spacing.sm),
+    ) {
+        UiseIcon(icon, label, size = UiseMarkdownDefaults.CopyIconSize, tint = tint)
     }
 }
 
@@ -291,30 +331,63 @@ private class TableLines {
 }
 
 /**
- * The widths of the columns: their natural widths if they fit into [available], otherwise every column gives up
- * a share of what it has beyond its longest word, as a browser lays out a table. A table that does not fit even
- * then scrolls.
+ * The widths of the columns of a table that is given [available] pixels.
+ *
+ * - It keeps its [natural] widths, every cell on one line, if they fit.
+ * - Otherwise its long columns wrap: they give up a share of what they have beyond [fit].
+ * - If it does not fit even with every column at [fit], it is not squeezed: its columns are at most [readable] wide,
+ *   and it scrolls.
+ *
+ * A column is never narrower than its longest word ([minimum]), unless that word alone is wider than [readable].
  */
-internal fun tableColumnWidths(natural: IntArray, minimum: IntArray, available: Int): IntArray {
-    val wanted = natural.sum()
-    val least = minimum.indices.sumOf { minOf(minimum[it], natural[it]) }
+internal fun tableColumnWidths(natural: IntArray, minimum: IntArray, readable: Int, fit: Int, available: Int): IntArray {
+    fun limited(limit: Int) =
+        IntArray(natural.size) { minOf(natural[it], maxOf(minOf(limit, readable), minOf(minimum[it], readable))) }
+    val wanted = natural.sumOf { it.toLong() }
     if (wanted <= available) return natural.copyOf()
-    if (least >= available) return IntArray(natural.size) { minOf(minimum[it], natural[it]) }
-    val share = (available - least).toDouble() / (wanted - least)
-    return IntArray(natural.size) {
-        val low = minOf(minimum[it], natural[it])
-        low + ((natural[it] - low) * share).toInt()
+    val least = limited(fit)
+    val leastSum = least.sumOf { it.toLong() }
+    if (leastSum > available) return limited(readable)
+    val share = (available - leastSum).toDouble() / (wanted - leastSum)
+    return IntArray(natural.size) { least[it] + ((natural[it] - least[it]) * share).toInt() }
+}
+
+private const val LETTERS = "abcdefghijklmnopqrstuvwxyz"
+
+/** No cell is measured wider than this: `Constraints` cannot hold the width of a very long line. */
+private const val MAX_CELL_WIDTH = 20_000
+
+/** A readable column takes at most this share of the space, so that the next one shows that there is more. */
+private const val READABLE_SHARE = 0.75f
+
+@Composable
+private fun TableBlock(table: UiseMarkdownBlock.Table, scope: MarkdownScope) {
+    if (table.header.isEmpty()) return
+    Column(Modifier.hugWidth()) {
+        BlockStrip(
+            title = "",
+            copyLabel = stringResource(MarkdownR.string.uise_md_copy_table),
+            onCopy = { scope.onCopyTable(table) },
+            expandLabel = stringResource(MarkdownR.string.uise_md_expand_table),
+            onExpand = scope.onExpand?.let { expand -> { expand(table) } },
+            scope = scope,
+        )
+        TableGrid(table, scope)
     }
 }
 
 @Composable
-private fun TableBlock(table: UiseMarkdownBlock.Table, scope: MarkdownScope) {
+internal fun TableGrid(table: UiseMarkdownBlock.Table, scope: MarkdownScope) {
     val style = scope.style
     val rows = listOf(table.header) + table.rows
     val columns = table.header.size
-    if (columns == 0) return
     val lines = remember { TableLines() }
     val spacing = UiseTheme.spacing
+    // The limits of the columns are in characters of an average width, so they follow the font and its scale.
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val charWidth =
+        remember(measurer, style.textStyle, density) { measurer.measure(LETTERS, style.textStyle).size.width / LETTERS.length.toFloat() }
     Box(
         Modifier.layout { measurable, constraints ->
             lines.available = constraints.maxWidth
@@ -359,13 +432,17 @@ private fun TableBlock(table: UiseMarkdownBlock.Table, scope: MarkdownScope) {
                 },
         ) { measurables, _ ->
             val border = 1
-            val cap = style.maxTableColumnWidth.roundToPx()
+            val padding = 2 * spacing.sm.roundToPx()
             fun widest(column: Int, intrinsic: (Int) -> Int) =
-                rows.indices.maxOf { row -> intrinsic(row * columns + column) }.coerceAtMost(cap)
+                rows.indices.maxOf { row -> intrinsic(row * columns + column) }.coerceAtMost(MAX_CELL_WIDTH)
             val natural = IntArray(columns) { c -> widest(c) { measurables[it].maxIntrinsicWidth(Constraints.Infinity) } }
             val minimum = IntArray(columns) { c -> widest(c) { measurables[it].minIntrinsicWidth(Constraints.Infinity) } }
             val lineSpace = (columns + 1) * border
-            val widths = tableColumnWidths(natural, minimum, (lines.available - lineSpace).coerceAtLeast(0))
+            val available = (lines.available - lineSpace).coerceAtLeast(0)
+            val readable =
+                minOf(style.readableTableColumnChars * charWidth, available * READABLE_SHARE).roundToInt() + padding
+            val fit = (style.minTableColumnChars * charWidth).roundToInt() + padding
+            val widths = tableColumnWidths(natural, minimum, readable, fit, available)
             val placeables = measurables.mapIndexed { index, it -> it.measure(Constraints.fixedWidth(widths[index % columns])) }
             val heights = IntArray(rows.size) { row -> (0 until columns).maxOf { placeables[row * columns + it].height } }
             // Edge i is where the line before column (row) i starts; the cell follows the line.

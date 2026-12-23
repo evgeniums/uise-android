@@ -71,6 +71,11 @@ data class UiseMarkdownOptions(
     val maxBlocks: Int = MAX_BLOCKS,
     /** A longer link that was typed as it is, not written as `[title](url)`, is shortened in the middle for display. */
     val maxDisplayedUrlChars: Int = 64,
+    /**
+     * A single new line of markdown is a new line, as a chat writes it. `false` reads it as CommonMark does, as a
+     * space: for a document, such as a file.
+     */
+    val hardLineBreaks: Boolean = true,
 )
 
 /** Deeper quotes and lists are shown on the level of this one. */
@@ -110,7 +115,7 @@ private val parser: Parser by lazy {
 /**
  * Reads [text]. It does not use Android and can run on any thread; it does not throw on any input.
  *
- * Markdown is read as a chat writes it: a single new line is a new line. `_text_` and `__text__` are
+ * Markdown is read as a chat writes it: a single new line is a new line ([UiseMarkdownOptions.hardLineBreaks]). `_text_` and `__text__` are
  * underlined, `*text*` is italic. HTML is not interpreted, and images are never loaded: their description is
  * shown instead.
  */
@@ -320,7 +325,8 @@ private class InlineBuilder(
     private fun append(node: Node) {
         when (node) {
             is Text -> plain(node.literal)
-            is SoftLineBreak, is HardLineBreak -> plain("\n")
+            is SoftLineBreak -> plain(if (options.hardLineBreaks) "\n" else " ")
+            is HardLineBreak -> plain("\n")
             is HtmlInline -> plain(node.literal)
             is Code -> styled(UiseInlineStyle.Code) { text.append(node.literal) }
             is Emphasis -> styled(emphasis(node.openingDelimiter, UiseInlineStyle.Italic)) { children(node) }

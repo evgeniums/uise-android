@@ -26,6 +26,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.decfile.uise.markdown.syntax.UiseSyntaxColors
 import com.decfile.uise.theme.UiseTheme
 
 /**
@@ -52,19 +53,35 @@ data class UiseMarkdownStyle(
     val blockSpacing: Dp,
     val codeBlockPadding: Dp,
     val codeBlockShape: Shape,
-    /** A table column is never wider than this; its text wraps. A wider table scrolls. */
-    val maxTableColumnWidth: Dp = UiseMarkdownDefaults.MaxTableColumnWidth,
+    /** The colours of the words in a block of code that names its language. */
+    val syntaxColors: UiseSyntaxColors = UiseSyntaxColors.Light,
+    /** The widest a column of a table that scrolls gets, in characters; its text wraps. */
+    val readableTableColumnChars: Int = UiseMarkdownDefaults.READABLE_TABLE_COLUMN_CHARS,
+    /** The narrowest a long column gets, in characters, before the table scrolls instead. */
+    val minTableColumnChars: Int = UiseMarkdownDefaults.MIN_TABLE_COLUMN_CHARS,
     /** The size of an emoji of a text that is nothing but a few emoji. The system font scale does not change it. */
     val largeEmojiSize: Dp = UiseMarkdownDefaults.LargeEmojiSize,
     /** A style for a link to the given URL on top of [linkColor], for example for the mentions of an app. */
     val linkStyle: (url: String) -> SpanStyle? = { null },
+    /** The tint behind what [UiseCodeView] found, and behind the match that is stepped to. */
+    val findColor: Color = Color(0x40FFC107),
+    val currentFindColor: Color = Color(0x99FFC107),
 )
 
 /** Defaults of [UiseMarkdownText]. */
 object UiseMarkdownDefaults {
     /** The size of large emoji, as on the desktop. */
     val LargeEmojiSize = 64.dp
-    val MaxTableColumnWidth = 280.dp
+    const val READABLE_TABLE_COLUMN_CHARS = 40
+
+    /** Fewer than on the desktop (20): with 20, a table of three columns already scrolls in a bubble of a phone. */
+    const val MIN_TABLE_COLUMN_CHARS = 14
+
+    /** The most matches that [uiseFindInCode] takes, as on the desktop. */
+    const val MAX_FIND_MATCHES = 5_000
+
+    /** Longer code in a message is shown without colours. */
+    internal const val MAX_HIGHLIGHTED_CHARS = 16_000
     val CopyIconSize = 16.dp
     val QuoteBarWidth = 3.dp
     val DividerThickness = 1.dp
@@ -91,6 +108,11 @@ object UiseMarkdownDefaults {
             blockSpacing = spacing.sm,
             codeBlockPadding = spacing.sm,
             codeBlockShape = UiseTheme.shapes.extraSmallShape,
+            // Comments take the colour of the text, dimmed: a grey of its own is lost on a coloured bubble.
+            syntaxColors =
+                (if (light) UiseSyntaxColors.Light else UiseSyntaxColors.Dark).copy(comment = contentColor.copy(alpha = 0.6f)),
+            findColor = UiseTheme.colors.primary.copy(alpha = 0.22f),
+            currentFindColor = UiseTheme.colors.primary.copy(alpha = 0.45f),
         )
     }
 }

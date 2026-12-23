@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="uise_md_copy_code">Копировать код</string>
+    <string name="uise_md_copy_table">Копировать таблицу</string>
+    <string name="uise_md_expand_code">Открыть код на весь экран</string>
+    <string name="uise_md_expand_table">Открыть таблицу на весь экран</string>
+    <string name="uise_md_viewer_table">Таблица</string>
+    <string name="uise_md_viewer_code">Код</string>
+    <string name="uise_md_viewer_close">Закрыть</string>
+    <string name="uise_md_viewer_wrap">Переносить строки</string>
 </resources>

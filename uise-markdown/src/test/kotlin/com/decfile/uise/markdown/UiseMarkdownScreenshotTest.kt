@@ -24,4 +24,13 @@ class UiseMarkdownBlocksScreenshotTest : GalleryScreenshotTest("markdown_blocks"
 
 class UiseMarkdownTableScreenshotTest : GalleryScreenshotTest("markdown_table", { UiseMarkdownTableGallery() })
 
+class UiseMarkdownWideScreenshotTest : GalleryScreenshotTest("markdown_wide", { UiseMarkdownWideGallery() })
+
+class UiseCodeViewerScreenshotTest : GalleryScreenshotTest("viewer_code", { UiseBlockViewerGallery(UiseMarkdownSamples.KOTLIN) })
+
+class UiseCodeViewerWrapScreenshotTest :
+    GalleryScreenshotTest("viewer_code_wrap", { UiseBlockViewerGallery(UiseMarkdownSamples.KOTLIN, wrap = true) })
+
+class UiseTableViewerScreenshotTest : GalleryScreenshotTest("viewer_table", { UiseBlockViewerGallery(UiseMarkdownSamples.WIDE_TABLE) })
+
 class UiseMarkdownEmojiScreenshotTest : GalleryScreenshotTest("markdown_emoji", { UiseMarkdownEmojiGallery() })

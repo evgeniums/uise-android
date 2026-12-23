@@ -48,6 +48,10 @@ import kotlinx.coroutines.launch
  *   `null` leaves long presses on links to Compose, which opens a link that is held and lifted.
  * @param onCodeClick called by a tap on inline code, with its text, for the caller to copy. `null`: inline code takes no
  *   taps. A long press on it goes to the parent, as elsewhere in the text.
+ * @param onCopyTable called by the copy button of a table; `null` copies it as text with tabs and as HTML.
+ * @param onExpand called by the expand button of a table or a block of code, for the caller to show it larger. `null`
+ *   leaves out the button. [UiseBlockViewerDialog] does. Keep the dialog outside a list of messages, or it closes when the message scrolls away.
+ * @param onButtonLongClick called by a long press on a button of a table or a block of code, for the menu of a message.
  */
 @Composable
 fun UiseMarkdownText(
@@ -61,9 +65,24 @@ fun UiseMarkdownText(
     onCopyCode: ((code: String) -> Unit)? = null,
     onLinkLongClick: ((url: String) -> Unit)? = null,
     onCodeClick: ((code: String) -> Unit)? = null,
+    onCopyTable: ((table: UiseMarkdownBlock.Table) -> Unit)? = null,
+    onExpand: ((block: UiseMarkdownBlock) -> Unit)? = null,
+    onButtonLongClick: (() -> Unit)? = null,
 ) {
     val document = remember(text, format, options) { uiseParseMarkdown(text, format, options) }
-    UiseMarkdownText(document, onLinkClick, modifier, style, largeEmoji, onCopyCode, onLinkLongClick, onCodeClick)
+    UiseMarkdownText(
+        document,
+        onLinkClick,
+        modifier,
+        style,
+        largeEmoji,
+        onCopyCode,
+        onLinkLongClick,
+        onCodeClick,
+        onCopyTable,
+        onExpand,
+        onButtonLongClick,
+    )
 }
 
 /** Shows a [document] made by [uiseParseMarkdown]; see the overload that takes a text. */
@@ -77,11 +96,45 @@ fun UiseMarkdownText(
     onCopyCode: ((code: String) -> Unit)? = null,
     onLinkLongClick: ((url: String) -> Unit)? = null,
     onCodeClick: ((code: String) -> Unit)? = null,
+    onCopyTable: ((table: UiseMarkdownBlock.Table) -> Unit)? = null,
+    onExpand: ((block: UiseMarkdownBlock) -> Unit)? = null,
+    onButtonLongClick: (() -> Unit)? = null,
 ) {
     if (largeEmoji && document.isEmojiOnly) {
         UiseLargeEmoji(document.emojiOnly, style, modifier)
         return
     }
+    val scope =
+        rememberMarkdownScope(
+            style,
+            onLinkClick,
+            onCopyCode,
+            onLinkLongClick,
+            onCodeClick,
+            onCopyTable,
+            onExpand,
+            onButtonLongClick,
+        )
+    // Lists, quotes and tables follow the direction of the text, as `dir="auto"` does in a browser: an English
+    // message keeps its markers on the left in a right-to-left app.
+    val direction = remember(document) { firstStrongDirection(document.plainText()) }
+    CompositionLocalProvider(LocalLayoutDirection provides (direction ?: LocalLayoutDirection.current)) {
+        MarkdownBlocks(document.blocks, scope, modifier)
+    }
+}
+
+/** What the blocks of a text share. The callbacks always call the latest ones given. */
+@Composable
+internal fun rememberMarkdownScope(
+    style: UiseMarkdownStyle,
+    onLinkClick: (url: String) -> Unit,
+    onCopyCode: ((code: String) -> Unit)?,
+    onLinkLongClick: ((url: String) -> Unit)?,
+    onCodeClick: ((code: String) -> Unit)?,
+    onCopyTable: ((table: UiseMarkdownBlock.Table) -> Unit)?,
+    onExpand: ((block: UiseMarkdownBlock) -> Unit)?,
+    onButtonLongClick: (() -> Unit)?,
+): MarkdownScope {
     val currentLinkClick by rememberUpdatedState(onLinkClick)
     val copy = onCopyCode ?: rememberClipboardCopy()
     val currentCopy by rememberUpdatedState(copy)
@@ -89,22 +142,23 @@ fun UiseMarkdownText(
     val longClicks = onLinkLongClick != null
     val currentCodeClick by rememberUpdatedState(onCodeClick)
     val codeClicks = onCodeClick != null
-    val scope =
-        remember(style, longClicks, codeClicks) {
+    val currentCopyTable by rememberUpdatedState(onCopyTable ?: rememberClipboardCopyTable())
+    val currentExpand by rememberUpdatedState(onExpand)
+    val expands = onExpand != null
+    val currentButtonLongClick by rememberUpdatedState(onButtonLongClick)
+    val buttonLongClicks = onButtonLongClick != null
+    return remember(style, longClicks, codeClicks, expands, buttonLongClicks) {
             MarkdownScope(
                 style,
                 onLink = { currentLinkClick(it) },
                 onCopy = { currentCopy(it) },
                 onLinkLongClick = if (longClicks) ({ url -> currentLongClick?.invoke(url) }) else null,
                 onCodeClick = if (codeClicks) ({ code -> currentCodeClick?.invoke(code) }) else null,
+                onCopyTable = { currentCopyTable(it) },
+                onExpand = if (expands) ({ block -> currentExpand?.invoke(block) }) else null,
+                onButtonLongClick = if (buttonLongClicks) ({ currentButtonLongClick?.invoke() }) else null,
             )
         }
-    // Lists, quotes and tables follow the direction of the text, as `dir="auto"` does in a browser: an English
-    // message keeps its markers on the left in a right-to-left app.
-    val direction = remember(document) { firstStrongDirection(document.plainText()) }
-    CompositionLocalProvider(LocalLayoutDirection provides (direction ?: LocalLayoutDirection.current)) {
-        MarkdownBlocks(document.blocks, scope, modifier)
-    }
 }
 
 /** The direction of the first letter that has one, or `null` for a text of digits and signs only. */
@@ -123,11 +177,25 @@ internal fun firstStrongDirection(text: String): LayoutDirection? {
 }
 
 @Composable
-private fun rememberClipboardCopy(): (String) -> Unit {
+internal fun rememberClipboardCopy(): (String) -> Unit {
     val clipboard = LocalClipboard.current
     val coroutines = rememberCoroutineScope()
     return remember(clipboard, coroutines) {
         { code -> coroutines.launch { clipboard.setClipEntry(ClipData.newPlainText("code", code).toClipEntry()) } }
+    }
+}
+
+/** The table for a text field, a spreadsheet and an app that takes HTML. */
+@Composable
+internal fun rememberClipboardCopyTable(): (UiseMarkdownBlock.Table) -> Unit {
+    val clipboard = LocalClipboard.current
+    val coroutines = rememberCoroutineScope()
+    return remember(clipboard, coroutines) {
+        { table ->
+            coroutines.launch {
+                clipboard.setClipEntry(ClipData.newHtmlText("table", table.toTabSeparated(), table.toHtml()).toClipEntry())
+            }
+        }
     }
 }
 

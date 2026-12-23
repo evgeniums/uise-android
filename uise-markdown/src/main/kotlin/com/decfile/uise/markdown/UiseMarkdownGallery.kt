@@ -71,6 +71,22 @@ internal object UiseMarkdownSamples {
             "| two | 2 | a longer note that wraps in its column |\n\n" +
             "![an image](https://example.com/image.png) is never loaded."
 
+    /** Too wide even with its long column squeezed: it scrolls. */
+    const val WIDE_TABLE =
+        "| Day | Start | End | Distance | Height | Route | Guide |\n" +
+            "|---|---|---|---|---|---|---|\n" +
+            "| Monday | 08:30 | 15:00 | 14 km | 620 m | North gate to the lake hut | Alice |\n" +
+            "| Tuesday | 09:00 | 17:30 | 18 km | 940 m | Over the pass, down along the river and back to the village | Bob |"
+
+    const val PYTHON =
+        "```python\n# Counts words\ndef count(text: str) -> int:\n    if not text:\n        return 0\n" +
+            "    return len(text.split(\" \"))\n```"
+
+    /** Long lines, a tab and a comment over several lines. */
+    const val KOTLIN =
+        "```kotlin\n/*\n * Prints a line\n * and returns.\n */\nfun main() {\n\tval count = 3 // three\n" +
+            "\tprintln(\"A line of code that is far too long for the width of a phone, whatever its font\")\n}\n```"
+
     const val SMALL_TABLE = "| A | B |\n|---|---|\n| 1 | 2 |"
 
     /** Hebrew: a list and a quote of a right-to-left message. */
@@ -124,6 +140,7 @@ private fun SampleBubbles(text: String, format: UiseTextFormat = UiseTextFormat.
                 format = format,
                 options = sampleOptions,
                 style = sampleStyle(),
+                onExpand = {},
             )
         }
     }
@@ -165,6 +182,22 @@ internal fun UiseMarkdownTableGallery() {
     }
 }
 
+/** A table that scrolls and code in colours, on both bubble colours. */
+@Composable
+internal fun UiseMarkdownWideGallery() {
+    GalleryColumn {
+        SampleBubbles(UiseMarkdownSamples.WIDE_TABLE, both = false)
+        SampleBubbles(UiseMarkdownSamples.PYTHON)
+    }
+}
+
+/** The full-screen view of the first block of [text]. */
+@Composable
+internal fun UiseBlockViewerGallery(text: String, wrap: Boolean = false) {
+    val block = remember(text) { uiseParseMarkdown(text).blocks.first() }
+    UiseBlockViewer(block, {}, {}, UiseMarkdownDefaults.style(UiseTheme.colors.onSurface), wrap, {})
+}
+
 /** Large emoji, emoji in text, plain text and a short text that keeps its bubble small. */
 @Composable
 internal fun UiseMarkdownEmojiGallery() {
@@ -197,6 +230,12 @@ private fun UiseMarkdownBlocksGalleryPreview() {
 @Composable
 private fun UiseMarkdownTableGalleryPreview() {
     UiseTheme { UiseMarkdownTableGallery() }
+}
+
+@PreviewLightDark
+@Composable
+private fun UiseMarkdownWideGalleryPreview() {
+    UiseTheme { UiseMarkdownWideGallery() }
 }
 
 @PreviewLightDark

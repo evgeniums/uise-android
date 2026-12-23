@@ -224,6 +224,56 @@ class UiseMarkdownTextTest {
         assertEquals("print(1)", clipboard.primaryClip?.getItemAt(0)?.text?.toString())
     }
 
+    private val table = "| a | b |\n|---|---|\n| 1 | **2** |"
+
+    @Test
+    fun theExpandButtonsGiveTheirBlock() {
+        val opened = mutableListOf<UiseMarkdownBlock>()
+        show { UiseMarkdownText("$table\n\n```kotlin\nx()\n```", onLinkClick = {}, onExpand = { opened += it }) }
+        composeRule.onNodeWithContentDescription("Open table full screen").performClick()
+        composeRule.onNodeWithContentDescription("Open code full screen").performClick()
+        composeRule.runOnIdle {
+            assertEquals(listOf("a", "b"), (opened[0] as UiseMarkdownBlock.Table).header.map { it.text })
+            assertEquals(UiseMarkdownBlock.Code("x()", "kotlin"), opened[1])
+        }
+    }
+
+    @Test
+    fun withoutACallbackThereIsNoExpandButton() {
+        show { UiseMarkdownText(table, onLinkClick = {}) }
+        composeRule.onNodeWithContentDescription("Open table full screen").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Copy table").assertExists()
+    }
+
+    @Test
+    fun aTableIsCopiedAsTextAndAsHtml() {
+        show { UiseMarkdownText(table, onLinkClick = {}) }
+        composeRule.onNodeWithContentDescription("Copy table").performClick()
+        composeRule.waitForIdle()
+        val clipboard =
+            ApplicationProvider.getApplicationContext<Context>().getSystemService(ClipboardManager::class.java)
+        val item = clipboard.primaryClip?.getItemAt(0)
+        assertEquals("a\tb\n1\t2", item?.text?.toString())
+        assertTrue(item?.htmlText.orEmpty().contains("<td><b>2</b></td>"))
+    }
+
+    @Test
+    fun aLongPressOnAButtonDoesNotPressIt() {
+        val calls = mutableListOf<String>()
+        show {
+            UiseMarkdownText(
+                table,
+                onLinkClick = {},
+                onCopyTable = { calls += "copy" },
+                onExpand = { calls += "expand" },
+                onButtonLongClick = { calls += "long" },
+            )
+        }
+        composeRule.onNodeWithContentDescription("Open table full screen").performTouchInput { longClick() }
+        composeRule.onNodeWithContentDescription("Copy table").performTouchInput { longClick() }
+        composeRule.runOnIdle { assertEquals(listOf("long", "long"), calls) }
+    }
+
     @Test
     fun aShortTextIsNarrow() {
         for (text in listOf("Ok", "# Hi\nyou", "- a\n- b", "|a|b|\n|-|-|\n|1|2|", "> q", "```\nx\n```")) {

@@ -40,7 +40,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.font.FontWeight
+import com.decfile.uise.markdown.UiseBlockViewerDialog
 import com.decfile.uise.markdown.UiseDefaultLinkSchemes
+import com.decfile.uise.markdown.UiseMarkdownBlock
 import com.decfile.uise.markdown.UiseMarkdownDefaults
 import com.decfile.uise.markdown.UiseMarkdownOptions
 import com.decfile.uise.markdown.UiseMarkdownText
@@ -78,6 +80,14 @@ private val presets =
             "```kotlin\nfun main() {\n    println(\"A line of code that is much longer than the screen is wide\")\n}\n```",
         "Table" to
             "| Name | Role | Note |\n|---|---|---|\n| Alice | Owner | A longer note that wraps |\n| Bob | Member | — |",
+        "Wide table" to
+            "| Day | From | To | km | Up | Water | Note |\n|---|---|---|---|---|---|---|\n" +
+            "| Saturday | North gate | The lake hut | 14 | 620 m | at the hut | Start early, the last bus back leaves at six |\n" +
+            "| Sunday | The lake hut | South station | 18 | 210 m | twice | Flat after the pass |",
+        "Long code" to
+            "```python\n# Adds the kilometres of each day\n" +
+            (1..40).joinToString("\n") { "total_$it = sum(day.km for day in days if day.number <= $it)  # up to day $it" } +
+            "\n```",
         "Emoji" to "🔥❤️🙏",
         "Hebrew" to "- שלום\n- עולם\n\n> ציטוט",
         "Hostile" to "> ".repeat(60) + "deep\n\n" + "[".repeat(2000) + "\n\n" + "*a ".repeat(2000),
@@ -92,6 +102,7 @@ internal fun MarkdownScreen() {
     // Repeats the text, to try long messages without typing them.
     var repeat by rememberSaveable { mutableIntStateOf(1) }
     var event by rememberSaveable { mutableStateOf("Tap a link, or hold the bubble") }
+    var expanded by remember { mutableStateOf<UiseMarkdownBlock?>(null) }
 
     val format = if (markdown) UiseTextFormat.Markdown else UiseTextFormat.Plain
     val source = if (repeat == 1) text else List(repeat) { text }.joinToString("\n\n")
@@ -143,6 +154,7 @@ internal fun MarkdownScreen() {
                     style = style,
                     largeEmoji = largeEmoji,
                     onCopyCode = { event = "Copied ${it.length} characters of code" },
+                    onExpand = { expanded = it },
                 )
             }
         }
@@ -157,6 +169,9 @@ internal fun MarkdownScreen() {
         SwitchRow("Sent bubble", sent) { sent = it }
         Text("Text repeated $repeat times")
         Slider(value = repeat.toFloat(), onValueChange = { repeat = it.roundToInt() }, valueRange = 1f..MAX_REPEAT)
+    }
+    expanded?.let { block ->
+        UiseBlockViewerDialog(block, onDismissRequest = { expanded = null }, onLinkClick = { event = "Link: $it" })
     }
 }
 

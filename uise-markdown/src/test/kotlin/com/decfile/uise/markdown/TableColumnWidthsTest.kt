@@ -20,23 +20,48 @@ import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+private const val READABLE = 400
+private const val FIT = 200
+
 class TableColumnWidthsTest {
+    private fun widths(natural: IntArray, minimum: IntArray, available: Int) =
+        tableColumnWidths(natural, minimum, READABLE, FIT, available)
+
     @Test
     fun aTableThatFitsKeepsItsWidths() {
-        assertArrayEquals(intArrayOf(50, 100), tableColumnWidths(intArrayOf(50, 100), intArrayOf(20, 30), 200))
+        // Also a column wider than a readable one: there is room for it on one line.
+        assertArrayEquals(intArrayOf(50, 900), widths(intArrayOf(50, 900), intArrayOf(20, 30), 950))
     }
 
     @Test
-    fun aTableThatCannotFitTakesItsLongestWords() {
-        assertArrayEquals(intArrayOf(20, 30), tableColumnWidths(intArrayOf(50, 100), intArrayOf(20, 30), 40))
+    fun aLongColumnWrapsToFillTheSpace() {
+        val widths = widths(intArrayOf(60, 1000), intArrayOf(60, 80), 500)
+        assertTrue(widths.contentToString(), widths[0] == 60 && widths[1] in 439..440)
     }
 
     @Test
-    fun columnsShrinkTowardsTheirLongestWord() {
-        val widths = tableColumnWidths(intArrayOf(40, 40, 300), intArrayOf(40, 30, 60), 200)
-        assertTrue(widths.sum() <= 200 && widths.sum() >= 198)
-        assertTrue(widths[0] == 40 && widths[1] in 30..40 && widths[2] in 60..300)
-        // The long column gives up the most.
-        assertTrue(300 - widths[2] > 40 - widths[1])
+    fun aTableThatDoesNotFitIsReadableAndScrolls() {
+        assertArrayEquals(
+            intArrayOf(150, 150, READABLE),
+            widths(intArrayOf(150, 150, 1000), intArrayOf(150, 100, 80), 450),
+        )
+    }
+
+    @Test
+    fun manyShortColumnsAreNotSqueezed() {
+        val natural = IntArray(7) { 100 }
+        assertArrayEquals(natural, widths(natural, IntArray(7) { 40 }, 500))
+    }
+
+    @Test
+    fun aLongWordKeepsItsColumnUpToTheReadableWidth() {
+        // Its word of 300 is wider than a squeezed column, so the table scrolls.
+        assertArrayEquals(intArrayOf(300, READABLE), widths(intArrayOf(300, 900), intArrayOf(300, 300), 450))
+        assertArrayEquals(intArrayOf(READABLE), widths(intArrayOf(5000), intArrayOf(5000), 300))
+    }
+
+    @Test
+    fun aReadableWidthBelowTheSqueezedOneWins() {
+        assertArrayEquals(intArrayOf(90, 90), tableColumnWidths(intArrayOf(500, 500), intArrayOf(10, 10), 90, FIT, 120))
     }
 }
